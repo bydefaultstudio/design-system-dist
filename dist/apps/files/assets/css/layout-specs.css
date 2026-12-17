@@ -150,7 +150,7 @@
 .tool-types > .tool-tile {
   align-content: start;
   padding: var(--space-m) var(--space-2xs);
-  font-size: var(--text-size-xs);
+  font-size: var(--body-s-size);
 }
 
 .tool-type-icon {

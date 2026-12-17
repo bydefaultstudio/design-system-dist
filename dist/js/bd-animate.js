@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 /**
  * BD Animate
  * Entrances, scroll reveals and split-text staggers, driven by data-bd-*
@@ -9,7 +9,7 @@
  * Attributes the engine reads, all data-bd-*:
  *
  *   data-bd-enter="fade|slide-up|slide-down|slide-left|slide-right|scale|
- *                  blur-in|lines|words|chars|none"
+ *                  blur-in|lines|words|chars|sweep|none"
  *       plays once when the page arrives (hard load, Barba enter, or the
  *       curtain lifting).
  *   data-bd-animate="fade|slide-up|slide-down|slide-left|slide-right|
@@ -18,9 +18,13 @@
  *   "none" on either is the opt-out: shown at once, no motion. It is how
  *       an element keeps still under a generator or a parent that would
  *       otherwise animate it.
- *   data-bd-text="chars|words|lines|list"
+ *   data-bd-text="chars|words|lines|list|sweep"
  *       a split-text (or list-item) stagger, revealed like data-bd-animate.
  *       chars is for headings; on anything else it is read as words.
+ *       sweep is chars that arrive blurred, each tinted by its place along
+ *       --motion-element-sweep-colors, and settle to the text colour;
+ *       headings only, read as words elsewhere. data-bd-sweep-by="words"
+ *       sweeps whole words instead of characters.
  *   data-bd-leave="fade|slide-up|slide-down|scale|blur"
  *       plays before the page leaves (bdAnimateOut).
  *   data-bd-stagger[="<multiplier>"]  on a parent: its direct children that
@@ -70,12 +74,12 @@
  *   window.bdAnimateConfig = { stagger: { chars, words, lines, list, group },
  *                              spreadSteps, manual, reducedMotion }
  *
- * @version 1.4.0
+ * @version 1.5.1
  */
 (function () {
   'use strict';
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.1';
 
   var ATTR = {
     enter: 'data-bd-enter',
@@ -93,11 +97,12 @@
     refresh: 'data-bd-refresh',
     replay: 'data-bd-replay',
     revealed: 'data-bd-revealed',
-    chrome: 'data-bd-chrome'
+    chrome: 'data-bd-chrome',
+    sweepBy: 'data-bd-sweep-by'
   };
 
   var ANIMATED = '[data-bd-enter], [data-bd-animate], [data-bd-text]';
-  var SPLIT_ENTER = { lines: true, words: true, chars: true };
+  var SPLIT_ENTER = { lines: true, words: true, chars: true, sweep: true };
 
   // Failsafes and thresholds, not motion. Motion is the tokens.
   var FONT_WAIT_MS = 2500;      // longest the first reveal waits for fonts;
@@ -114,10 +119,11 @@
   var SLIDE_PX = 40;
   var SCALE_FROM = 0.9;
   var BLUR_PX = 10;
+  var SWEEP_BLUR_PX = 7;
   var SPLIT_Y_PX = 16;
 
   var config = window.bdAnimateConfig || {};
-  var STAGGER = Object.assign({ chars: 1, words: 2, lines: 3, list: 2, group: 2 }, config.stagger);
+  var STAGGER = Object.assign({ chars: 1, sweep: 1, words: 2, lines: 3, list: 2, group: 2 }, config.stagger);
   // A group's spread is capped at this many steps; later items share the
   // last delay, so a long list does not take seconds to finish.
   var SPREAD_STEPS = typeof config.spreadSteps === 'number' ? config.spreadSteps : 12;
@@ -276,6 +282,26 @@
     return value;
   }
 
+  // A comma-separated token (colours), read from the element so a theme or a
+  // scoped override is current, and split only at top-level commas so a
+  // nested rgb() or color-mix() stop stays whole. Empty when unset.
+  function tokenList(el, name) {
+    var raw = getComputedStyle(el).getPropertyValue(name).trim();
+    var list = [];
+    var depth = 0;
+    var start = 0;
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i] === '(') depth++;
+      else if (raw[i] === ')') depth--;
+      else if (raw[i] === ',' && depth === 0) {
+        list.push(raw.slice(start, i));
+        start = i + 1;
+      }
+    }
+    list.push(raw.slice(start));
+    return list.map(function trim(v) { return v.trim(); }).filter(Boolean);
+  }
+
   function readMotion() {
     if (motion) return motion;
     var revealAt = tokenNumber('--motion-element-reveal-start', 95);
@@ -284,13 +310,16 @@
     SPLIT_Y_PX = tokenNumber('--motion-element-text-distance', SPLIT_Y_PX);
     SCALE_FROM = tokenNumber('--motion-element-scale-from', SCALE_FROM);
     BLUR_PX = tokenNumber('--motion-element-blur-from', BLUR_PX);
+    SWEEP_BLUR_PX = tokenNumber('--motion-element-sweep-blur-from', SWEEP_BLUR_PX);
     motion = {
       enter: tokenSeconds('--motion-element-enter-duration', 1000),
       enterEase: tokenEase('--motion-element-enter-easing', 'bd-enter', 'power2.out'),
       exit: tokenSeconds('--motion-element-exit-duration', 400),
       exitEase: tokenEase('--motion-element-exit-easing', 'bd-exit', 'power2.in'),
       fadeEase: tokenEase('--motion-element-fade-easing', 'bd-fade', 'power2.inOut'),
-      step: tokenSeconds('--motion-element-stagger-duration', 30)
+      step: tokenSeconds('--motion-element-stagger-duration', 30),
+      sweepEnter: tokenSeconds('--motion-element-sweep-duration', 1000),
+      sweepColor: tokenSeconds('--motion-element-sweep-color-duration', 1200)
     };
     return motion;
   }
@@ -475,28 +504,40 @@
   // chars on anything but a heading would read letter by letter in
   // VoiceOver; it becomes words.
   function splitType(type, el) {
-    if (type === 'chars' && !isHeading(el)) {
-      warnOnce('chars-heading', 'data-bd-text="chars" is for headings; read as words', el);
+    if ((type === 'chars' || type === 'sweep') && !isHeading(el)) {
+      warnOnce(type + '-heading', type + ' is for headings; read as words', el);
       return 'words';
     }
     return type;
   }
 
   function splitOptions(type, el) {
+    var byChar = type === 'chars' || type === 'sweep';
     return {
-      type: type,
+      // A character split also wraps each word, and bd-animate.css keeps that
+      // word on one line: separate inline-block characters are otherwise each
+      // a break opportunity, and a title wrapped as "Visio / n" (Erlen,
+      // 28 Nov 2026).
+      type: byChar ? 'words,chars' : type,
+      wordsClass: byChar ? 'bd-split-word' : '',
       tag: 'span',
       // An aria-label on a paragraph is naming-prohibited, so only a heading
       // split into chars keeps SplitText's label-and-hide treatment.
-      aria: type === 'chars' ? 'auto' : 'none',
+      aria: byChar ? 'auto' : 'none',
       // Re-splits when fonts finish loading and when the width changes, so
       // lines measured against a fallback font are redrawn, not stranded.
       autoSplit: true
     };
   }
 
-  function splitUnits(split, type) {
-    return type === 'chars' ? split.chars : type === 'words' ? split.words : split.lines;
+  // A sweep by words moves whole words; every other sweep, characters.
+  function sweepsWords(el, type) {
+    return type === 'sweep' && el.getAttribute(ATTR.sweepBy) === 'words';
+  }
+
+  function splitUnits(split, type, el) {
+    if (sweepsWords(el, type)) return split.words;
+    return type === 'chars' || type === 'sweep' ? split.chars : type === 'words' ? split.words : split.lines;
   }
 
   // A span is inline, and a transform on an inline box is ignored; SplitText
@@ -505,11 +546,66 @@
   function splitFrom(type, start, rise) {
     var from = { opacity: start, display: type === 'lines' ? 'block' : 'inline-block' };
     if (rise) from.y = SPLIT_Y_PX;
+    if (type === 'sweep') {
+      from.filter = 'blur(' + SWEEP_BLUR_PX + 'px)';
+      // Its own layer per character while it blurs: Safari tiles one large
+      // blurred layer and leaves a hairline seam across the line. Cleared
+      // with the filter on completion (restProps).
+      from.willChange = 'filter, opacity';
+    }
     return from;
   }
 
-  function splitStep(type) {
-    return readMotion().step * STAGGER[type];
+  // A character's place along the sweep ramp, as CSS: the two stops either
+  // side of it, mixed. The browser does the blend, so any colour format works.
+  function rampStop(ramp, progress) {
+    if (ramp.length === 1) return ramp[0];
+    var at = progress * (ramp.length - 1);
+    var k = Math.min(Math.floor(at), ramp.length - 2);
+    var share = Math.round((at - k) * 100);
+    return 'color-mix(in oklab, ' + ramp[k] + ', ' + ramp[k + 1] + ' ' + share + '%)';
+  }
+
+  // A split's tween, or for sweep a timeline: each character starts at its
+  // place along the ramp, first stop to last, and settles to its own colour.
+  // The colour is never read: each character's colour is a mix of its stop
+  // and currentColor (on `color`, the inherited colour), and the engine
+  // tweens only the stop's share, --bd-sweep, from 100% to 0%. So the ink is
+  // always live: a theme switch before or during the run, or a link inside
+  // the heading, lands on the right colour. The share runs on the fade
+  // curve, still at its start, while opacity and blur run on the enter
+  // curve, so a character is visible in its colour before it turns to ink.
+  // Both inline properties clear on completion. With no ramp token a sweep is
+  // a blur and fade, nothing else. The timeline carries the delay, trigger
+  // and completion, so a hold, the focus escape and cleanup treat it as they
+  // treat a tween.
+  function splitAnimation(el, type, units, vars) {
+    var ramp = type === 'sweep' ? tokenList(el, '--motion-element-sweep-colors') : [];
+    if (!ramp.length) return gsap.to(units, vars);
+    var last = Math.max(units.length - 1, 1);
+    units.forEach(function tint(unit, i) {
+      unit.style.setProperty('--bd-sweep', '100%');
+      unit.style.color = 'color-mix(in oklab, ' + rampStop(ramp, i / last) + ' var(--bd-sweep), currentColor)';
+    });
+    var m = readMotion();
+    var tl = gsap.timeline({ delay: vars.delay, scrollTrigger: vars.scrollTrigger, onComplete: vars.onComplete });
+    vars.duration = m.sweepEnter;
+    delete vars.delay;
+    delete vars.scrollTrigger;
+    delete vars.onComplete;
+    tl.to(units, vars, 0);
+    tl.to(units, {
+      '--bd-sweep': '0%',
+      duration: m.sweepColor,
+      ease: m.fadeEase,
+      stagger: vars.stagger,
+      clearProps: 'color,--bd-sweep'
+    }, 0);
+    return tl;
+  }
+
+  function splitStep(type, el) {
+    return readMotion().step * STAGGER[sweepsWords(el, type) ? 'words' : type];
   }
 
   //
@@ -535,20 +631,21 @@
   function enterSplit(el, type, delay, onDone, owner) {
     var m = readMotion();
     type = splitType(type, el);
-    var step = splitStep(type);
+    var step = splitStep(type, el);
     var options = splitOptions(type, el);
     gsap.set(el, { opacity: 1 });
     options.onSplit = function onSplit(self) {
-      var units = splitUnits(self, type);
-      var from = splitFrom(type, 0, type !== 'chars');
+      var units = splitUnits(self, type, el);
+      var from = splitFrom(type, 0, type !== 'chars' && type !== 'sweep');
       gsap.set(units, from);
-      var tween = gsap.to(units, restProps(from, {
+      var vars = restProps(from, {
         duration: m.enter,
         ease: type === 'chars' ? m.fadeEase : m.enterEase,
         delay: delay,
         stagger: splitStagger(step, units.length),
         onComplete: onDone
-      }));
+      });
+      var tween = splitAnimation(el, type, units, vars);
       pending.set(el, { tween: tween, started: true });
       holdOrPlay(tween);
       enterTweens.push({ tween: tween, owner: owner });
@@ -759,7 +856,10 @@
       return;
     }
     var m = readMotion();
-    var start = fromOpacity(el);
+    // A sweep always starts unseen: ghosted, it would sit tinted and blurred
+    // until scrolled to (Erlen, 28 Nov 2026).
+    var ghosted = type !== 'sweep' && el.hasAttribute(ATTR.faded);
+    var start = ghosted ? FADED_FROM : 0;
     var delay = (groupOffset || 0) + delayOf(el);
     var playNow = isInViewport(el);
     if (el.hasAttribute(ATTR.scrub)) {
@@ -770,15 +870,15 @@
       gsap.set(units, from);
       var vars = restProps(from, {
         duration: m.enter,
-        ease: m.fadeEase,
+        ease: type === 'sweep' ? m.enterEase : m.fadeEase,
         stagger: splitStagger(step, units.length),
         delay: delay,
         onComplete: function done() { markRevealed(el); }
       });
       if (!playNow && hasScrollTrigger) {
-        vars.scrollTrigger = { trigger: el, start: el.hasAttribute(ATTR.faded) ? 'top 85%' : REVEAL_START, once: true };
+        vars.scrollTrigger = { trigger: el, start: ghosted ? 'top 85%' : REVEAL_START, once: true };
       }
-      var tween = gsap.to(units, vars);
+      var tween = splitAnimation(el, type, units, vars);
       pending.set(el, { tween: tween, trigger: tween.scrollTrigger });
       if (playNow) holdOrPlay(tween);
       return tween;
@@ -802,7 +902,7 @@
     type = splitType(type, el);
     var options = splitOptions(type, el);
     options.onSplit = function onSplit(self) {
-      return animate(splitUnits(self, type), splitStep(type), splitFrom(type, start, false));
+      return animate(splitUnits(self, type, el), splitStep(type, el), splitFrom(type, start, false));
     };
     SplitText.create(el, options);
   }

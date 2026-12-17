@@ -1,9 +1,9 @@
-<!-- @bydefaultstudio/design-system v8.8.0 -->
+<!-- @bydefaultstudio/design-system v9.0.0 -->
 # By Default Design System
 
 > Complete design token, layout, component, and CSS reference for By Default Studio's design system. Use this as your authoritative guide for generating on-brand HTML and CSS.
 
-**Version: 8.8.0 (package)**
+**Version: 9.0.0 (package)**
 
 ## Getting the System
 
@@ -69,7 +69,7 @@ Every page section uses this exact structure. Copy-paste, then fill in the block
 ## Theme Defaults
 
 - **Default is light mode.** Never apply dark mode unless explicitly told to.
-- Dark mode values (e.g. `#1a1a1a`, `#e8e6e3`) are overrides applied via `[data-theme="dark"]` — they are not defaults. Do not use them as primary values.
+- Dark mode values (e.g. `#1f1f1f`, `#e5e5e5`) are overrides applied via `[data-theme="dark"]` — they are not defaults. Do not use them as primary values.
 - Dark mode is enabled by setting `data-theme="dark"` on a container element (typically `<html>`, but it can be scoped to any wrapper). Tokens inherit through the cascade — never write component-level dark mode CSS.
 - **If a screenshot shows a dark UI alongside a light-default design system, ask which theme is intended before generating any code.** Do not infer theme from visuals.
 
@@ -79,8 +79,8 @@ The design system has two sets of colour values — light and dark. Hardcoding e
 
 ```css
 /* Never */
-background: #1a1a1a;
-color: #e8e6e3;
+background: #1f1f1f;
+color: #e5e5e5;
 
 /* Always */
 background: var(--background-primary);
@@ -203,7 +203,7 @@ Containers centre content and cap its width. Use them inside sections to set how
 | Class | Max Width | Use Case |
 |-------|-----------|----------|
 | `.container-s` | 640px | Long-form text, forms, narrow content |
-| `.container-m` | 1040px | Standard page content |
+| `.container-m` | 960px | Standard page content |
 | `.container-l` | 1200px | Dashboards, wide layouts |
 
 ### Rules
@@ -416,26 +416,27 @@ Every chip on this page follows the same convention so the markdown source match
 
 ## Text Size
 
-Two scales sit side by side. The semantic scale is the default. Reach for `.text-size-medium` for body and only drop to the granular `.font-*` classes when you need a precise step on the type ramp.
+Two scales sit side by side. The type styles are the default: each class sets size, weight, line height and tracking together, from the matching role tokens. Reach for `.body-m` for body and only drop to the granular `.font-*` classes when you need a precise step on the size ramp. The full role table is on the [Typography](typography.html#type-roles) page.
 
-### Semantic sizes
+### Type styles
 
-Each step has two spellings and they are the same rule — write whichever reads
-better. The table below is the scale as the stylesheet actually defines it:
-earlier versions of this page named tokens and pixel values that the CSS never
-used, and three of the five steps were wrong.
-
-| Class | Token | Value |
+| Class | Figma style | Size |
 | --- | --- | --- |
-| `.text-size-xs` · `.text-size-xsmall` | `var(--text-size-xs)` | `14px` |
-| `.text-size-s` · `.text-size-small` | `var(--text-size-s)` | `14px` |
-| `.text-size-m` · `.text-size-medium` | `var(--text-size-m)` | `16px` — the body size |
-| `.text-size-l` · `.text-size-large` | `var(--text-size-l)` | `20px` |
-| `.text-size-xl` · `.text-size-xlarge` | `var(--text-size-xl)` | `28px`, `24px` below 960px |
+| `.display-xl` | Display/XL | `56px`, `36px` below 960px |
+| `.display-l` | Display/L | `48px`, `32px` below 960px |
+| `.display-m` | Display/M | `40px`, `24px` below 960px |
+| `.body-2xl` | Body/2XL | `28px`, `24px` below 960px |
+| `.body-xl` | Body/XL Light | `24px`, `20px` below 960px, weight 300 |
+| `.body-l` | Body/L | `20px` |
+| `.body-m` | Body/M | `16px`, the body size |
+| `.body-s` | Body/S | `14px` |
+| `.body-2xs` | Body/2XS | `12px` |
+| `.eyebrow` | Eyebrow | `12px`, uppercase, tracked |
+| `.label` | Label | `16px`, medium weight |
 
-The `--text-size-*` tokens are the semantic layer; they resolve to steps on the
-`--font-*` ramp and one of them is responsive, which is the reason to go through
-them rather than naming a `--font-*` token directly.
+Headings take their styles from the elements, `h1` to `h6`, with no class. A weight version (Body/M Semibold) is the body class plus a weight utility. Each class reads its own four tokens (`--body-l-size`, `-weight`, `-leading`, `-tracking`); go through them rather than naming a `--font-*` token directly, because some steps are responsive.
+
+The 8.x `.text-size-*` classes are deprecated and removed in 10.0.0. Until then they still set size and line height only; `npx bd-migrate-type` renames them.
 
 ### Granular scale
 
@@ -555,7 +556,7 @@ Containers center their content with `auto` margins. Max-widths only constrain, 
 | Class | Width | Description |
 | --- | --- | --- |
 | `.container-s` | `640px` | Narrow centered container |
-| `.container-m` | `1040px` | Default readable width |
+| `.container-m` | `960px` | Default readable width |
 | `.container-l` | `1200px` | Wide centered layouts |
 
 ### Max-widths
@@ -566,6 +567,8 @@ Containers center their content with `auto` margins. Max-widths only constrain, 
 | `.max-width-m` | `960px` | Medium constraint |
 | `.max-width-l` | `1200px` | Wide constraint |
 | `.max-width-full` | `100%` | No constraint |
+
+Each class from `.max-width-xs` to `.max-width-xl` reads the token of the same name, and each `--container-*` token reads its `--max-width-*` step, so the five widths are set once. `--max-width-1080` (1080px) is a token only, named by its value because it sits between two steps; it has no class.
 
 ---
 
@@ -657,6 +660,7 @@ on a wrapping figure — the ratio crops the picture, not the box around it.
 
 | Attribute | Ratio | Description |
 | --- | --- | --- |
+| `data-ratio="4x5"` | 4:5 | Portrait |
 | `data-ratio="1x1"` | 1:1 | Square |
 | `data-ratio="3x2"` | 3:2 | Standard photo |
 | `data-ratio="4x3"` | 4:3 | Classic |
@@ -673,8 +677,8 @@ Width, alignment and float are the image's other three axes. See the
 
 | Class | Property | Description |
 | --- | --- | --- |
-| `.eyebrow` | small uppercase label | Section eyebrows above headings |
-| `.label` | the form label's family, size, weight and color | Something that should read as a label but is not a `<label>` — a heading over a column of links, a caption above a control group. It also clears the margin, tracking and title family a heading would otherwise keep, so it wins when applied to an `<h2>`. Sets no `display`, so it does not decide the element's layout. Quieter than `.eyebrow`, which shouts in uppercase |
+| `.eyebrow` | the Eyebrow style: 12px, medium, uppercase, tracked | Section eyebrows above headings |
+| `.label` | the form label's family, size, weight and color | Something that should read as a label but is not a `<label>`: a heading over a column of links, a caption above a control group. It also clears the margin, tracking and heading family a heading would otherwise keep, so it wins when applied to an `<h2>`. Sets no `display`, so it does not decide the element's layout. Quieter than `.eyebrow`, which shouts in uppercase |
 | `.is-hidden` | `display: none !important` | Global visibility helper — hides from everyone, including screen readers |
 | `.visually-hidden` | clipped to 1px, still in the accessibility tree | Text a screen reader needs and the design does not show: the page heading of a full-space tool, a live region, an instruction the layout already makes obvious. Not interchangeable with `.is-hidden` |
 
@@ -689,7 +693,7 @@ A few things have **tokens but no utility classes**. Apply the token via `var(..
 | Font weight | `var(--font-weight-light)`, `var(--font-weight-regular)`, `var(--font-weight-medium)`, `var(--font-weight-semi-bold)`, `var(--font-weight-bold)`, `var(--font-weight-extra-bold)`, `var(--font-weight-black)` |
 | Line height | `var(--line-height-xs)`, `var(--line-height-s)`, `var(--line-height-m)`, `var(--line-height-l)`, `var(--line-height-xl)`, `var(--line-height-2xl)` |
 | Letter spacing | `var(--letter-spacing-s)`, `var(--letter-spacing-m)`, `var(--letter-spacing-l)`, `var(--letter-spacing-xl)` |
-| Border radius | Roles: `var(--radius-control)`, `var(--radius-surface)`, `var(--radius-detail)`; scale: `var(--radius-xs)` … `var(--radius-xl)`; `var(--radius-full)` for circles and capsules |
+| Border radius | Roles: `var(--radius-control)`, `var(--radius-surface)`, `var(--radius-detail)`; scale: `var(--radius-none)`, `var(--radius-2xs)` … `var(--radius-6xl)`; `var(--radius-full)` for circles and capsules |
 | Text alignment | use raw CSS `text-align` |
 
 Every token name above is still copyable. Click to grab `var(--token-name)` for your stylesheet.
@@ -714,7 +718,7 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--font-script` | `cursive` |  |
 | `--font-editorial` | `var(--font-secondary)` |  |
 | `--font-code` | `var(--font-quaternary)` |  |
-| `--font-accent` | `var(--title-family)` |  |
+| `--font-accent` | `var(--heading-family)` |  |
 | `--font-accent-style` | `italic` |  |
 | `--font-placeholder` | `var(--font-primary)` |  |
 | `--font-scribble` | `var(--font-primary)` |  |
@@ -818,35 +822,78 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--letter-spacing-m` | `0.06em` |  |
 | `--letter-spacing-l` | `0.12em` |  |
 | `--letter-spacing-xl` | `0.24em` |  |
-| **Headline — the biggest thing on a page; one per page (h1).** | | |
-| `--headline-size` | `var(--font-8xl)` | 56px · 48px ≤1439 · 28px ≤959 |
-| `--headline-weight` | `400` |  |
-| `--headline-leading` | `var(--line-height-s)` |  |
-| `--headline-tracking` | `-0.04em` |  |
-| `--headline-width` | `var(--font-condensed)` |  |
-| `--subline-size` | `var(--font-2xl)` | 24px · 20px ≤1439 |
-| `--subline-weight` | `300` |  |
-| **Title — section heads and recurring labels within a page (h2).** | | |
-| `--title-size` | `var(--font-6xl)` | 40px · 36px ≤1439 · 24px ≤959 |
-| `--title-weight` | `400` |  |
-| `--title-leading` | `var(--line-height-m)` |  |
-| `--title-tracking` | `-0.04em` |  |
-| `--title-family` | `var(--font-primary)` |  |
-| **Label — meta rows, eyebrows, captions** | | |
-| `--label-size` | `var(--font-2xs)` |  |
-| `--label-weight` | `500` |  |
-| `--label-leading` | `var(--line-height-s)` |  |
-| `--label-tracking` | `var(--letter-spacing-m)` |  |
-| `--body-size` | `var(--font-s)` |  |
-| `--body-weight` | `var(--font-weight-regular)` |  |
-| `--body-leading` | `var(--line-height-xl)` |  |
-| `--body-tracking` | `0` |  |
-| `--text-size-xl` | `var(--font-3xl)` | 28px · 24px ≤959 |
-| `--text-size-l` | `var(--font-l)` | 20px |
-| `--text-size-m` | `var(--body-size)` |  |
-| `--text-size-xs` | `var(--font-xs)` |  |
+| `--display-xl-size` | `var(--font-8xl)` | 56px · 36px ≤959 |
+| `--display-xl-weight` | `400` |  |
+| `--display-xl-leading` | `var(--line-height-s)` | 1 |
+| `--display-xl-tracking` | `-0.04em` | -0.04em |
+| `--display-xl-width` | `var(--font-condensed)` |  |
+| `--display-l-size` | `var(--font-7xl)` | 48px · 32px ≤959 |
+| `--display-l-weight` | `var(--font-weight-regular)` |  |
+| `--display-l-leading` | `1.1` |  |
+| `--display-l-tracking` | `-0.04em` |  |
+| `--display-m-size` | `var(--font-6xl)` | 40px · 24px ≤959 |
+| `--display-m-weight` | `400` |  |
+| `--display-m-leading` | `1.15` | 1.15 |
+| `--display-m-tracking` | `-0.04em` | -0.04em |
+| `--heading-family` | `var(--font-primary)` |  |
+| `--heading-h1-size` | `var(--font-5xl)` | 36px · 32px ≤959 |
+| `--heading-h1-weight` | `var(--font-weight-regular)` |  |
+| `--heading-h1-leading` | `var(--line-height-m)` |  |
+| `--heading-h1-tracking` | `-0.03em` |  |
+| `--heading-h2-size` | `var(--font-3xl)` | 28px · 24px ≤959 |
+| `--heading-h2-weight` | `var(--font-weight-regular)` |  |
+| `--heading-h2-leading` | `var(--line-height-m)` |  |
+| `--heading-h2-tracking` | `-0.03em` |  |
+| `--heading-h3-size` | `var(--font-2xl)` | 24px · 22px ≤959 |
+| `--heading-h3-weight` | `var(--font-weight-regular)` |  |
+| `--heading-h3-leading` | `var(--line-height-m)` |  |
+| `--heading-h3-tracking` | `-0.03em` |  |
+| `--heading-h4-size` | `var(--font-l)` | 20px |
+| `--heading-h4-weight` | `var(--font-weight-regular)` |  |
+| `--heading-h4-leading` | `var(--line-height-l)` |  |
+| `--heading-h4-tracking` | `-0.03em` |  |
+| `--heading-h5-size` | `var(--font-m)` | 18px |
+| `--heading-h5-weight` | `var(--font-weight-semi-bold)` |  |
+| `--heading-h5-leading` | `var(--line-height-l)` |  |
+| `--heading-h5-tracking` | `0` |  |
+| `--heading-h6-size` | `var(--font-s)` | 16px |
+| `--heading-h6-weight` | `var(--font-weight-semi-bold)` |  |
+| `--heading-h6-leading` | `var(--line-height-l)` |  |
+| `--heading-h6-tracking` | `0` |  |
+| `--body-2xl-size` | `var(--font-3xl)` | 28px · 24px ≤959 |
+| `--body-2xl-weight` | `var(--font-weight-regular)` |  |
+| `--body-2xl-leading` | `var(--line-height-m)` |  |
+| `--body-2xl-tracking` | `0` |  |
+| `--body-xl-size` | `var(--font-2xl)` | 24px · 20px ≤959 |
+| `--body-xl-weight` | `300` | 300, Body/XL Light |
+| `--body-xl-leading` | `var(--line-height-m)` |  |
+| `--body-xl-tracking` | `0` |  |
+| `--body-l-size` | `var(--font-l)` | 20px |
+| `--body-l-weight` | `var(--font-weight-regular)` |  |
+| `--body-l-leading` | `var(--line-height-l)` |  |
+| `--body-l-tracking` | `0` |  |
+| `--body-m-size` | `var(--font-s)` | 16px, the page's text |
+| `--body-m-weight` | `var(--font-weight-regular)` |  |
+| `--body-m-leading` | `var(--line-height-xl)` | 1.6 |
+| `--body-m-tracking` | `0` |  |
+| `--body-s-size` | `var(--font-xs)` | 14px |
+| `--body-s-weight` | `var(--font-weight-regular)` |  |
+| `--body-s-leading` | `var(--line-height-xl)` |  |
+| `--body-s-tracking` | `0` |  |
+| `--body-2xs-size` | `var(--font-2xs)` | 12px |
+| `--body-2xs-weight` | `var(--font-weight-regular)` |  |
+| `--body-2xs-leading` | `var(--line-height-xl)` |  |
+| `--body-2xs-tracking` | `0` |  |
+| `--eyebrow-size` | `var(--font-2xs)` | 12px |
+| `--eyebrow-weight` | `var(--font-weight-medium)` |  |
+| `--eyebrow-leading` | `var(--line-height-s)` |  |
+| `--eyebrow-tracking` | `var(--letter-spacing-m)` | 0.06em |
+| `--label-size` | `var(--font-s)` | 16px |
+| `--label-weight` | `var(--font-weight-medium)` |  |
+| `--label-leading` | `var(--line-height-m)` | 1.2 |
+| `--label-tracking` | `0` |  |
 | **Icon Size** | | |
-| `--icon-size` | `1.3rem` |  |
+| `--icon-size` | `var(--icon-size-s)` | 20px, on its own scale (was 1.3rem, 20.8px) |
 | `--icon-size-xs` | `1rem` |  |
 | `--icon-size-s` | `1.25rem` |  |
 | `--icon-size-m` | `1.5rem` |  |
@@ -878,10 +925,6 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--neutral-925` | `#1a1a1a` |  |
 | `--neutral-950` | `#141414` |  |
 | `--neutral-990` | `#0a0a0a` |  |
-| **Warm** | | |
-| `--warm-50` | `#f0eeeb` |  |
-| `--warm-100` | `#e8e6e3` |  |
-| `--warm-400` | `#a8a5a2` |  |
 | **Black & White Alpha Tokens** | | |
 | `--black` | `#000000` |  |
 | `--black-alpha-3` | `#00000008` |  |
@@ -892,10 +935,13 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--black-alpha-20` | `#00000033` |  |
 | `--black-alpha-30` | `#0000004d` |  |
 | `--black-alpha-40` | `#00000066` |  |
+| `--black-alpha-45` | `#00000073` |  |
 | `--black-alpha-50` | `#00000080` |  |
 | `--black-alpha-60` | `#00000099` |  |
 | `--black-alpha-70` | `#000000b3` |  |
+| `--black-alpha-75` | `#000000bf` |  |
 | `--black-alpha-80` | `#000000cc` |  |
+| `--black-alpha-85` | `#000000d9` |  |
 | `--black-alpha-90` | `#000000e6` |  |
 | `--black-alpha-95` | `#000000f2` |  |
 | `--white` | `#ffffff` |  |
@@ -913,7 +959,9 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--white-alpha-50` | `#ffffff80` |  |
 | `--white-alpha-60` | `#ffffff99` |  |
 | `--white-alpha-70` | `#ffffffb3` |  |
+| `--white-alpha-75` | `#ffffffbf` |  |
 | `--white-alpha-80` | `#ffffffcc` |  |
+| `--white-alpha-85` | `#ffffffd9` |  |
 | `--white-alpha-90` | `#ffffffe6` |  |
 | `--white-alpha-95` | `#fffffff2` |  |
 | `--transparent` | `transparent` |  |
@@ -967,7 +1015,7 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--bg-faded-7` | `var(--black-alpha-7)` |  |
 | `--bg-faded-10` | `var(--black-alpha-10)` |  |
 | `--bg-faded-15` | `var(--black-alpha-15)` |  |
-| `--background-modal` | `rgba(0, 0, 0, 0.75)` |  |
+| `--background-modal` | `var(--black-alpha-75)` |  |
 | `--background-sidebar` | `var(--background-primary)` |  |
 | `--background-top-nav` | `var(--background-primary)` |  |
 | **Solid colour backgrounds — for hero blocks, callouts, ad units, etc.** | | |
@@ -1032,7 +1080,7 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--field-height` | `var(--target-min)` |  |
 | `--field-height-s` | `2.25rem` |  |
 | `--field-height-l` | `var(--5xl)` |  |
-| `--field-font` | `var(--body-size)` |  |
+| `--field-font` | `var(--body-m-size)` |  |
 | `--field-padding-x` | `var(--space-l)` |  |
 | `--field-padding-y` | `var(--space-m)` |  |
 | `--field-icon-size` | `1.25rem` |  |
@@ -1152,18 +1200,20 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--space-12xl` | `var(--12xl)` | 112px |
 | `--space-13xl` | `var(--13xl)` | 120px |
 | `--space-14xl` | `var(--14xl)` | 160px |
-| **Container widths** | | |
-| `--container-xs` | `480px` |  |
-| `--container-s` | `640px` |  |
-| `--container-m` | `960px` |  |
-| `--container-l` | `1200px` |  |
-| `--container-xl` | `1440px` |  |
 | **Max-widths** | | |
 | `--max-width-xs` | `480px` |  |
 | `--max-width-s` | `640px` |  |
 | `--max-width-m` | `960px` |  |
 | `--max-width-l` | `1200px` |  |
 | `--max-width-xl` | `1440px` |  |
+| **Named by its value: it sits between two steps, off the t-shirt scale.** | | |
+| `--max-width-1080` | `1080px` |  |
+| **Container widths** | | |
+| `--container-xs` | `var(--max-width-xs)` |  |
+| `--container-s` | `var(--max-width-s)` |  |
+| `--container-m` | `var(--max-width-m)` |  |
+| `--container-l` | `var(--max-width-l)` |  |
+| `--container-xl` | `var(--max-width-xl)` |  |
 | `--img-width-s` | `200px` |  |
 | `--img-width-m` | `480px` |  |
 | `--img-width-l` | `640px` |  |
@@ -1188,6 +1238,8 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--focus-offset` | `2px` |  |
 | `--focus-reach` | `calc(var(--focus-width) + var(--focus-offset) + var(--border-s))` |  |
 | **Border width tokens** | | |
+| `--border-none` | `0rem` | with its unit: a bare 0 is a number inside calc(), and the sum goes invalid |
+| `--border-xs` | `0.03125rem` | 0.5px |
 | `--border-s` | `0.0625rem` | 1px |
 | `--border-m` | `0.09375rem` | 1.5px |
 | `--border-l` | `0.1875rem` | 3px |
@@ -1196,11 +1248,18 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--border-style` | `solid` |  |
 | `--border-color` | `var(--border-primary)` |  |
 | **The scale. Components never read a step directly; they read a role.** | | |
+| `--radius-none` | `0px` | with its unit, for the same reason as --border-none |
+| `--radius-2xs` | `2px` |  |
 | `--radius-xs` | `4px` |  |
 | `--radius-s` | `8px` |  |
 | `--radius-m` | `12px` |  |
 | `--radius-l` | `16px` |  |
 | `--radius-xl` | `24px` |  |
+| `--radius-2xl` | `32px` |  |
+| `--radius-3xl` | `40px` |  |
+| `--radius-4xl` | `48px` |  |
+| `--radius-5xl` | `56px` |  |
+| `--radius-6xl` | `64px` |  |
 | `--radius-full` | `999px` | a capsule or circle: outside the scale, never multiplied |
 | `--radius-scale` | `0` |  |
 | `--radius-control` | `calc(var(--radius-s) * var(--radius-scale))` | things you operate: button, field, chip, tag |
@@ -1284,6 +1343,12 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | **16px** | | |
 | `--motion-element-scale-from` | `0.9` |  |
 | `--motion-element-blur-from` | `10px` |  |
+| `--motion-element-sweep-colors` | `initial` |  |
+| `--motion-element-sweep-duration` | `var(--duration-l)` |  |
+| **1000ms** | | |
+| `--motion-element-sweep-color-duration` | `var(--duration-xl)` |  |
+| **A sweep starts softer than a blur-in entrance.** | | |
+| `--motion-element-sweep-blur-from` | `7px` |  |
 | `--motion-element-exit-duration` | `var(--duration-s)` |  |
 | **400ms** | | |
 | `--motion-element-exit-easing` | `var(--ease-in)` |  |
@@ -1432,9 +1497,9 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | Token | Value | Note |
 | --- | --- | --- |
 | **Text** | | |
-| `--text-primary` | `var(--warm-100)` |  |
-| `--text-secondary` | `var(--warm-400)` |  |
-| `--text-plain` | `var(--warm-50)` |  |
+| `--text-primary` | `var(--neutral-100)` |  |
+| `--text-secondary` | `var(--neutral-300)` |  |
+| `--text-plain` | `var(--neutral-50)` |  |
 | **a11y: 0.5 → ~5.0:1 on --neutral-900; 0.45 was 4.4:1, marginal for AA** | | |
 | `--text-faded` | `var(--white-alpha-50)` |  |
 | `--text-accent` | `var(--yellow)` |  |
@@ -1458,7 +1523,7 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | `--bg-faded-10` | `var(--white-alpha-10)` |  |
 | `--bg-faded-15` | `var(--white-alpha-15)` |  |
 | **Border** | | |
-| `--border-primary` | `var(--warm-100)` |  |
+| `--border-primary` | `var(--text-primary)` |  |
 | `--border-secondary` | `var(--neutral-750)` |  |
 | `--border-faded` | `var(--white-alpha-20)` |  |
 | `--border-control` | `var(--neutral-400)` |  |
@@ -1474,14 +1539,14 @@ These are the actual CSS custom property values from `design-system.css`. Always
 | **Form** | | |
 | `--input-border` | `var(--neutral-750)` |  |
 | `--input-background` | `var(--white-alpha-8)` |  |
-| `--input-text` | `var(--warm-50)` |  |
-| `--select-caret` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a5a2' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E")` | --warm-400 |
+| `--input-text` | `var(--text-plain)` |  |
+| `--select-caret` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a3a3a3' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E")` | --neutral-300, the dark --text-secondary |
 | `--input-placeholder` | `var(--text-faded)` |  |
 | `--input-focus` | `var(--text-primary)` |  |
 | `--input-disabled-bg` | `var(--white-alpha-6)` |  |
 | `--input-disabled-text` | `var(--white-alpha-30)` |  |
 | `--checkbox-background` | `var(--neutral-750)` |  |
-| `--checkbox-selected` | `var(--warm-100)` |  |
+| `--checkbox-selected` | `var(--text-primary)` |  |
 | `--checkbox-border` | `var(--neutral-650)` |  |
 | `--checkbox-checkmark` | `var(--neutral-925)` |  |
 | `--check-mark-image` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 12 10 18 20 6'/%3E%3C/svg%3E")` |  |
@@ -1524,10 +1589,6 @@ The core colors that give the brand its identity. The engine ships neutral defau
 
 Warm grey ramp from lightest to near-black, used for backgrounds, borders, and secondary text.
 
-### Warm
-
-Three warm off-whites, numbered to sit beside the neutral scale. Dark mode sets its text in them.
-
 ### Black Alpha
 
 Semi-transparent black values for overlays, shadows, borders, and tints. Shown on a light background, so they read the same in either theme.
@@ -1560,6 +1621,8 @@ Button colors are component-scoped tokens on `.button`, not root-level variables
 
 Status tokens read their own primitives, not the accent ramps: `var(--status-info)` maps to `var(--info-dark)`, blue by the convention for information, and a brand that moves its blue ramp leaves it where it is. Each status is a pair: the text token sits on a matching `--status-*-bg` surface. In dark mode the pair flips together. Text moves to the light shades, and each surface is derived from the page ground pulled toward the status color, so tags, badges, callouts and toasts of the same type stay legible in both themes.
 
+The engine ships fallback values for these. A project sets its own status colors in its `theme.css`, and the swatches show the ones in use here; in Figma they live in each theme, not in the engine library.
+
 ---
 
 ## Contrast
@@ -1590,14 +1653,14 @@ Dark mode values are **overrides applied via `[data-theme="dark"]`**. Never use 
 
 Color has two layers, the same as the Figma file:
 
-- **Primitives** are the raw palette, named by what they are: `--neutral-900`, `--warm-100`, `--white-alpha-6`.
+- **Primitives** are the raw palette, named by what they are: `--neutral-900`, `--neutral-100`, `--white-alpha-6`.
 - **Semantic tokens** are named by the job they do: `--text-primary`, `--background-secondary`. Each has a light value and a dark value, like a Figma variable with Light and Dark modes. Both point at a primitive (or at another semantic token). Neither is ever a raw color.
 
 | Semantic token | Light | Dark |
 |---|---|---|
-| `--text-primary` | `--off-black` (`--neutral-900`) | `--warm-100` |
-| `--text-secondary` | `--neutral-700` | `--warm-400` |
-| `--text-plain` | `--black` | `--warm-50` |
+| `--text-primary` | `--off-black` (`--neutral-900`) | `--neutral-100` |
+| `--text-secondary` | `--neutral-700` | `--neutral-300` |
+| `--text-plain` | `--black` | `--neutral-50` |
 | `--text-faded` | `--black-alpha-60` | `--white-alpha-50` |
 | `--text-inverted` | `--off-white` | `--neutral-925` |
 | `--background-primary` | `--white` | `--neutral-900` |
@@ -1605,15 +1668,15 @@ Color has two layers, the same as the Figma file:
 | `--background-plain` | `--white` | `--neutral-850` |
 | `--background-faded` | `--black-alpha-5` | `--white-alpha-6` |
 | `--background-darker` | `--black-alpha-10` | `--white-alpha-12` |
-| `--border-primary` | `--text-primary` | `--warm-100` |
+| `--border-primary` | `--text-primary` | `--text-primary` |
 | `--border-secondary` | `--neutral-300` | `--neutral-750` |
 | `--input-border` | `--border-secondary` | `--neutral-750` |
 | `--input-background` | `--background-primary` | `--white-alpha-8` |
-| `--input-text` | `--text-plain` | `--warm-50` |
+| `--input-text` | `--text-plain` | `--text-plain` |
 | `--input-disabled-bg` | `--background-faded` | `--white-alpha-6` |
 | `--input-disabled-text` | `--text-faded` | `--white-alpha-30` |
 | `--checkbox-background` | `--neutral-100` | `--neutral-750` |
-| `--checkbox-selected` | `--text-primary` | `--warm-100` |
+| `--checkbox-selected` | `--text-primary` | `--text-primary` |
 | `--checkbox-border` | `--border-faded` | `--neutral-650` |
 | `--checkbox-checkmark` | `--off-white` | `--neutral-925` |
 
@@ -1664,6 +1727,8 @@ This is the developer reference for the type tokens. The brand's faces, hierarch
 
 Typography decides how every word on screen looks and reads: which faces, what sizes, how much space. One **consistent, modular system** of tokens keeps text **clear, readable and in order** on every device.
 
+The system has two layers. **Sizes** are the `--font-*` scale: numbers with no meaning. **Styles** are the roles a page is written in (Display, Heading, Body, Eyebrow, Label), each bundling a size, a line height, a weight and a tracking into the text styles the Figma library names. Reach for a style first; a bare size is for the rare case no style fits. The full list is under [Type Roles](#type-roles).
+
 The system has four font slots: a primary sans-serif for body and UI, a secondary face for the drop cap and `.font-secondary` (and, unless a brand says otherwise, blockquotes), a tertiary display slot that the Color Pairing app's specimen glyph reads, and a monospace for code. Blockquotes read the `--font-editorial` role, which the engine points at the secondary face. By Default fills the slots with three self-hosted faces (Zalando Sans, Bugrino, IBM Plex Mono): Bugrino is the secondary face, the tertiary slot points at it, the accent word in titles reaches it through `--font-accent`, and `--font-editorial` is set to Zalando Sans, so a quote is set in its italic. Two accent faces back the `.accent-*` utilities: Kaneda Gothic (loaded via Adobe Typekit) and Caput (self-hosted). For the full list of typography token values, see the [Tokens](tokens.html) page.
 
 ---
@@ -1697,9 +1762,9 @@ The scale uses a **progressive step** approach: +2px in the body range, +4px in 
 
 ## Headings
 
-All headings take `var(--title-family)`. Every level (`h1` to `h6`) uses stepped rem sizing: `h1` to `h3` take one size on desktop and step down one rung below 960px; `h4` to `h6` hold their size at every width. Sizes never use viewport units, so headings track browser zoom and user font-size settings (WCAG 1.4.4 Resize Text). The ladder tops out at 36px, roughly twice body, and lands on body size at `h6`, where weight rather than size separates it from copy. That is the pattern Material 3, Primer, Spectrum and Apple share: in-page headings sit at or below 2× body, and anything larger is display type.
+All headings take `var(--heading-family)`. Every level (`h1` to `h6`) uses stepped rem sizing: `h1` to `h3` take one size on desktop and step down one rung below 960px; `h4` to `h6` hold their size at every width. Sizes never use viewport units, so headings track browser zoom and user font-size settings (WCAG 1.4.4 Resize Text). The ladder tops out at 36px, roughly twice body, and lands on body size at `h6`, where weight rather than size separates it from copy. That is the pattern Material 3, Primer, Spectrum and Apple share: in-page headings sit at or below 2× body, and anything larger is display type.
 
-Display contexts (hero pages, feature CTAs) use the separate `--headline-size` and `--title-size` role tokens, applied by setting `font-size` on your own display class. Element defaults stay smaller; display classes opt into hero sizing through the tokens.
+Display contexts (hero pages, feature calls to action) use the Display styles instead: `.display-xl`, `.display-l` and `.display-m`, or their `--display-*` tokens on your own selector. Element defaults stay smaller; display type is opted into, never inherited.
 
 ```html
 <h1>Build systems that scale with your ambition</h1>
@@ -1707,7 +1772,7 @@ Display contexts (hero pages, feature CTAs) use the separate `--headline-size` a
 <h3>Structure creates clarity in complexity</h3>
 ```
 
-| Element | Size token (desktop · ≤959px) | Size (desktop · ≤959px) | Weight | Line Height | Letter Spacing |
+| Element | Size token, via `--heading-hN-size` (desktop · ≤959px) | Size (desktop · ≤959px) | Weight | Line Height | Letter Spacing |
 | --- | --- | --- | --- | --- | --- |
 | `h1` | `var(--font-5xl)` · `var(--font-4xl)` | 36px · 32px | 400 | `var(--line-height-m)` (1.2) | -0.03em |
 | `h2` | `var(--font-3xl)` · `var(--font-2xl)` | 28px · 24px | 400 | `var(--line-height-m)` (1.2) | -0.03em |
@@ -1716,36 +1781,39 @@ Display contexts (hero pages, feature CTAs) use the separate `--headline-size` a
 | `h5` | `var(--font-m)` | 18px · 18px | 600 | `var(--line-height-l)` (1.4) | 0 |
 | `h6` | `var(--font-s)` | 16px · 16px | 600 | `var(--line-height-l)` (1.4) | 0 |
 
-Each heading size is a primitive `--font-*` token. No new tokens, no fluid units. On desktop, `h1` to `h4` sit 1.17× to 1.29× apart, wide enough to read as levels on size alone. `h5` and `h6` fall inside body range, so weight does the work there: both are semi-bold, and both release the negative tracking that suits large sizes. Below 960px the ladder compresses to 32 / 24 / 22 / 20 / 18 / 16, so `h4` to `h6` hold their size rather than step: one more rung would land each on the level beneath it and merge two levels into one style on every phone. No two levels ever share a size, and the weight change at `h5` marks the point where size alone stops carrying the hierarchy. Display sizing comes from `--headline-size` (56px → 28px) and `--title-size` (40px → 24px), set on your own display classes and kept distinct from element defaults so plain `<h1>` and `<h2>` in body copy read at editorial size.
+Each level reads its Heading style, `--heading-h1-*` to `--heading-h6-*`, which point at primitive `--font-*` sizes. No fluid units. On desktop, `h1` to `h4` sit 1.17× to 1.29× apart, wide enough to read as levels on size alone. `h5` and `h6` fall inside body range, so weight does the work there: both are semi-bold, and both release the negative tracking that suits large sizes. Below 960px the ladder compresses to 32 / 24 / 22 / 20 / 18 / 16, so `h4` to `h6` hold their size rather than step: one more rung would land each on the level beneath it and merge two levels into one style on every phone. No two levels ever share a size, and the weight change at `h5` marks the point where size alone stops carrying the hierarchy. Display sizing comes from the Display styles (56, 48 and 40px, stepping to 36, 32 and 24px below 960px), kept distinct from element defaults so plain `<h1>` and `<h2>` in body copy read at editorial size.
 
 ---
 
 ## Body Text
 
-The default paragraph style used for all running content. The `var(--body-size)` token controls the base size globally. Changing it updates paragraphs, inputs, code, tables, and buttons at once. Size modifier classes let you step up or down from the default.
+Running text and the sizes around it. A plain paragraph needs no class: `body` sets Body/M, 16px at 1.6, through the `--body-m-*` tokens, so changing them updates paragraphs, inputs, code, tables and buttons at once. The Body classes step up or down from there.
 
-**Stepped sizing.** The `.text-size-*` utilities are stepped rem, with no viewport units, so text tracks browser zoom and user font-size settings (WCAG 1.4.4). `.text-size-xl` steps from 28px to 24px below 960px; the rest hold one size at every width. `.text-size-s` and `.text-size-xs` sit on the 14px accessibility floor. `.text-size-m` resolves to `var(--body-size)` and `var(--body-leading)`, the same size and line height a plain paragraph inherits from `body`, so it is the cleanest way to reset a paragraph to body sizing inside a container that overrides font-size or line-height.
+**Stepped sizing.** Every Body style is stepped rem, with no viewport units, so text tracks browser zoom and user font-size settings (WCAG 1.4.4). `.body-2xl` steps from 28px to 24px below 960px and `.body-xl` from 24px to 20px; the rest hold one size at every width. `.body-s` sits on the 14px accessibility floor, and `.body-2xs` (12px) is for fine print only, never a paragraph. `.body-m` sets the same size and line height a plain paragraph inherits, so it is the cleanest way to reset a paragraph inside a container that overrides font-size or line-height.
 
-**Reusable tokens.** Each utility consumes a matching `--text-size-*` token (`--text-size-xl`, `--text-size-l`, `--text-size-m`, `--text-size-s`, `--text-size-xs`). Use the token directly on any custom selector when you want the utility's sizing without applying the class.
+**Weight versions.** Figma's Body/M Semibold and the like are not separate styles in code: put the weight utility beside the class (`<p class="body-m font-weight-semi-bold">`). Body/XL is the one Body style whose own weight is light (300).
+
+**Reusable tokens.** Each class reads four tokens named after it (`--body-l-size`, `--body-l-weight`, `--body-l-leading`, `--body-l-tracking`). Use them on a custom selector when you want the style without the class.
 
 ```html
-<p class="text-size-xl">Lead paragraph text.</p>
-<p class="text-size-l">Introductory text.</p>
+<p class="body-2xl">Lead paragraph text.</p>
+<p class="body-xl">A light sub-line.</p>
+<p class="body-l">Introductory text.</p>
 <p>Default body text (no class needed).</p>
-<p class="text-size-s">Smaller supporting text.</p>
-<p class="text-size-xs">Captions and metadata.</p>
+<p class="body-s">Smaller supporting text.</p>
+<p class="body-2xs">Fine print.</p>
 ```
 
-| Element | Font Size | Size (desktop · ≤959px) | Line Height |
-| --- | --- | --- | --- |
-| `.text-size-xl` | `var(--text-size-xl)` → `var(--font-3xl)` | 28px · 24px | `var(--line-height-m)` (1.2) |
-| `.text-size-l` | `var(--text-size-l)` → `var(--font-l)` | 20px | `var(--line-height-l)` (1.4) |
-| `.text-size-m` | `var(--text-size-m)` → `var(--body-size)` | 16px | `var(--body-leading)` (1.6) |
-| `p` (default) | `var(--body-size)` | 16px | `var(--body-leading)` (1.6), inherited from `body` |
-| `.text-size-s` | `var(--text-size-s)` → `var(--font-xs)` | 14px | `var(--line-height-xl)` (1.6) |
-| `.text-size-xs` | `var(--text-size-xs)` → `var(--font-xs)` | 14px | `var(--line-height-xl)` (1.6) |
+| Class | Figma style | Size (desktop · ≤959px) | Line height | Weight |
+| --- | --- | --- | --- | --- |
+| `.body-2xl` | Body/2XL | 28px · 24px | 1.2 | 400 |
+| `.body-xl` | Body/XL Light | 24px · 20px | 1.2 | 300 |
+| `.body-l` | Body/L | 20px | 1.4 | 400 |
+| `.body-m`, `body` | Body/M | 16px | 1.6 | 400 |
+| `.body-s` | Body/S | 14px | 1.6 | 400 |
+| `.body-2xs` | Body/2XS | 12px | 1.6 | 400 |
 
-**Step rhythm on desktop:** xs/s 14 → m 16 → l 20 → xl 28. Jumps stay in the 14 to 40% range (comfortable for prose hierarchy; research consensus avoids jumps above 50%). `.text-size-s` and `.text-size-xs` share the 14px floor (the fluid band that used to separate them was under 1px at real viewport widths), but both remain as distinct semantic hooks.
+**Step rhythm on desktop:** 12 → 14 → 16 → 20 → 24 → 28. Jumps stay in the 14 to 40% range (comfortable for prose hierarchy; research consensus avoids jumps above 50%). Body tracking is 0 throughout.
 
 ---
 
@@ -1766,11 +1834,28 @@ A small, uppercase label used to provide context above headings, within sections
 
 ```
 
-The eyebrow is the label role in uppercase, so it steps with it: 12px from 960px up, 14px below.
+The eyebrow is its own style: 12px at every width, medium weight, tracked 0.06em, in capitals. It is not the field label (below), which shares neither its case nor its tracking.
 
 | Element | Size | Weight | Line height | Tracking |
 | --- | --- | --- | --- | --- |
-| `.eyebrow` | `var(--label-size)` | `var(--label-weight)` | `var(--label-leading)` | `var(--label-tracking)` |
+| `.eyebrow` | `var(--eyebrow-size)` (12px) | `var(--eyebrow-weight)` (500) | `var(--eyebrow-leading)` (1) | `var(--eyebrow-tracking)` (0.06em) |
+
+---
+
+## Label
+
+The text that names a field or a group, and nothing else. A field's label (`.form-group > label`) and `.label` take all of it; a bare `label` takes the size and weight only, because segmented controls, checks, toggles and sliders are `<label>`s too and keep the line height they inherit. `.label` applies it to something that names a group but is not a `<label>`, such as a heading over a column of links. 16px, medium weight, line height 1.2, no tracking, sentence case. `.label` also clears the heading family, tracking and margin an element would otherwise keep, so it lands cleanly on an `h3`.
+
+```html
+<label for="email">Email address</label>
+<h3 class="label">Resources</h3>
+```
+
+| Element | Size | Weight | Line height | Tracking |
+| --- | --- | --- | --- | --- |
+| `.form-group > label`, `.label` | `var(--label-size)` (16px) | `var(--label-weight)` (500) | `var(--label-leading)` (1.2) | `var(--label-tracking)` (0) |
+
+Eyebrow or label? An eyebrow sits above a heading and sets the scene; a label names the control or group it belongs to. If a screen reader should announce it as the name of something, it is a label.
 
 ---
 
@@ -1836,7 +1921,7 @@ The system uses four font stacks, each with a distinct role, plus the editorial 
 
 ```css
 body { font-family: var(--font-primary); }
-h1, h2, h3, h4, h5, h6 { font-family: var(--title-family); } /* the primary face */
+h1, h2, h3, h4, h5, h6 { font-family: var(--heading-family); } /* the primary face */
 code, pre, kbd { font-family: var(--font-quaternary); }
 ```
 
@@ -1854,7 +1939,7 @@ An emphasised word inside a heading (`*word*` in markdown, `<em>` or `<i>` in HT
 
 | Token | Default | Set by a brand to |
 | --- | --- | --- |
-| `--font-accent` | `var(--title-family)` | Its accent face, e.g. `var(--font-playful)` |
+| `--font-accent` | `var(--heading-family)` | Its accent face, e.g. `var(--font-playful)` |
 | `--font-accent-style` | `italic` | `normal` if the accent face has no italic |
 
 No weight is set: the browser picks the accent face's nearest real weight, so a face that ships only bold never gets a faked one.
@@ -1955,8 +2040,8 @@ line-height: var(--line-height-l);
 | `var(--line-height-xs)` | 0.7 | Tight display text |
 | `var(--line-height-s)` | 1 | Tight display text |
 | `var(--line-height-m)` | 1.2 | Headings, eyebrows |
-| `var(--line-height-l)` | 1.4 | Large text (`.text-size-l`), h4 to h6 |
-| `var(--line-height-xl)` | 1.6 | Body text and paragraphs (`--body-leading`), small text, captions |
+| `var(--line-height-l)` | 1.4 | Large text (`.body-l`), h4 to h6 |
+| `var(--line-height-xl)` | 1.6 | Body text and paragraphs (`--body-m-leading`), small text, captions |
 | `var(--line-height-2xl)` | 1.8 | Spacious body text |
 
 ---
@@ -2002,27 +2087,78 @@ letter-spacing: var(--letter-spacing-xl);
 
 ## Type Roles
 
-Four semantic roles (plus the subline half-role) compose the primitive tokens into building blocks. Each role defines four dimensions: size, weight, leading (line-height), and tracking (letter-spacing).
+Every style the Figma library names has a code twin. **The naming rule:** take the Figma style path, lower-case it and join it with hyphens, and that is the code name. Display/XL is `--display-xl-*` and `.display-xl`; Heading/H2 is `--heading-h2-*`, read by `h2`; Body/M is `--body-m-*` and `.body-m`. Each style defines four tokens, `-size`, `-weight`, `-leading` and `-tracking`.
 
-| Role | Size (desktop · ≤1439px · ≤959px) | Weight | Leading | Tracking | Used For |
-| --- | --- | --- | --- | --- | --- |
-| Headline | 56px · 48px · 28px | 400 | `--line-height-s` (1) | -0.04em | Page hero, h1 |
-| Title | 40px · 36px · 24px | 400 | `--line-height-m` (1.2) | -0.04em | Section heads, h2 |
-| Subline | 24px · 20px · 20px | 300 | – | – | Sub-headings between title and body |
-| Label | `--font-2xs` (12px; 14px ≤959) | 500 | `--line-height-s` (1) | `--letter-spacing-m` (0.06em) | Eyebrows, meta, captions |
-| Body | `--body-size` (16px) | 400 | `--line-height-xl` (1.6) | 0 | Running text |
+| Figma style | Tokens | Class or element | Size (desktop · ≤959px) | Leading | Weight | Tracking |
+| --- | --- | --- | --- | --- | --- | --- |
+| Display/XL | `--display-xl-*` | `.display-xl` | 56px · 36px | 1 | 400 | -0.04em |
+| Display/L | `--display-l-*` | `.display-l` | 48px · 32px | 1.1 | 400 | -0.04em |
+| Display/M | `--display-m-*` | `.display-m` | 40px · 24px | 1.15 | 400 | -0.04em |
+| Heading/H1 | `--heading-h1-*` | `h1` | 36px · 32px | 1.2 | 400 | -0.03em |
+| Heading/H2 | `--heading-h2-*` | `h2` | 28px · 24px | 1.2 | 400 | -0.03em |
+| Heading/H3 | `--heading-h3-*` | `h3` | 24px · 22px | 1.2 | 400 | -0.03em |
+| Heading/H4 | `--heading-h4-*` | `h4` | 20px | 1.4 | 400 | -0.03em |
+| Heading/H5 | `--heading-h5-*` | `h5` | 18px | 1.4 | 600 | 0 |
+| Heading/H6 | `--heading-h6-*` | `h6` | 16px | 1.4 | 600 | 0 |
+| Body/2XL | `--body-2xl-*` | `.body-2xl` | 28px · 24px | 1.2 | 400 | 0 |
+| Body/XL Light | `--body-xl-*` | `.body-xl` | 24px · 20px | 1.2 | 300 | 0 |
+| Body/L | `--body-l-*` | `.body-l` | 20px | 1.4 | 400 | 0 |
+| Body/M | `--body-m-*` | `.body-m`, `body` | 16px | 1.6 | 400 | 0 |
+| Body/S | `--body-s-*` | `.body-s` | 14px | 1.6 | 400 | 0 |
+| Body/2XS | `--body-2xs-*` | `.body-2xs` | 12px | 1.6 | 400 | 0 |
+| Eyebrow | `--eyebrow-*` | `.eyebrow` | 12px | 1 | 500 | 0.06em, uppercase |
+| Label | `--label-*` | `.form-group > label`, `.label` | 16px | 1.2 | 500 | 0 |
+
+Two tokens sit beside the table. `--heading-family` is the face every heading takes (and the accent word falls back to). `--display-xl-width` is the font width Display/XL may be set at. The page header title reads Display/L.
 
 ```css
-/* Use role tokens directly */
-.custom-headline {
-  font-size: var(--headline-size);
-  font-weight: var(--headline-weight);
-  line-height: var(--headline-leading);
-  letter-spacing: var(--headline-tracking);
+/* Use role tokens directly on your own selector */
+.hero-title {
+  font-size: var(--display-xl-size);
+  font-weight: var(--display-xl-weight);
+  line-height: var(--display-xl-leading);
+  letter-spacing: var(--display-xl-tracking);
 }
 ```
 
-Headline, title, and subline sizes step down through two breakpoints (1439px and 959px) instead of scaling with `clamp()`, because a viewport-unit term in font-size does not track browser zoom or user font-size settings, which risks WCAG 1.4.4 (Resize Text).
+**One step, at 960px.** A style that changes size does so once, below 960px, the single-column range; desktop sizes apply from 960px up, and there is no laptop step. Sizes step rather than scale with `clamp()`, because a viewport-unit term in font-size does not track browser zoom or user font-size settings, which risks WCAG 1.4.4 (Resize Text). Heading/H4 to H6, Body/L to Body/2XS, Eyebrow and Label hold one size at every width.
+
+**Display or heading?** Headings mark document structure and stay on the heading scale. Display is the size of a page's opening moment, applied by class, and can sit on whichever element the outline needs: `<h1 class="display-xl">`.
+
+---
+
+## Upgrading from 8.x
+
+9.0.0 renamed the type roles to match the Figma styles. The old names still work through 9.x (a theme that sets one keeps its effect) and are removed in 10.0.0. Run the migration in the upgrade commit, dry run first:
+
+```bash
+npx bd-migrate-type [dir] --dry-run
+npx bd-migrate-type [dir]
+```
+
+It renames whole names only, in CSS, HTML, markdown and scripts, and leaves anything between `type-names:start` and `type-names:end` markers alone.
+
+<!-- type-names:start -->
+| 8.x name | 9.0.0 name |
+| --- | --- |
+| `--headline-*` | `--display-xl-*` (mobile size now 36px, was 28px) |
+| `--title-*` | `--display-m-*` (leading 1.15, was 1.2) |
+| `--title-family` | `--heading-family` |
+| `--subline-*` | `--body-xl-*` |
+| `--body-size`, `--body-weight`, `--body-leading`, `--body-tracking` | `--body-m-size`, `--body-m-weight`, `--body-m-leading`, `--body-m-tracking` |
+| `--text-size-xl`, `.text-size-xl` | `--body-2xl-size`, `.body-2xl` |
+| `--text-size-l`, `.text-size-l` | `--body-l-size`, `.body-l` |
+| `--text-size-m`, `.text-size-m` | `--body-m-size`, `.body-m` |
+| `--text-size-s`, `--text-size-xs`, `.text-size-s`, `.text-size-xs` | `--body-s-size`, `.body-s` |
+| `.text-size-xlarge`, `.text-size-large`, `.text-size-medium`, `.text-size-small`, `.text-size-xsmall` | the same as their short forms |
+| `--label-*` (the eyebrow) | `--eyebrow-*` (12px at every width, was 14px on phones) |
+<!-- type-names:end -->
+
+Three things the migration cannot do for you:
+
+- **`--label-*` changed meaning.** It now names the field label (16px, sentence case), so there is no alias. The script renames every `--label-*` it finds to `--eyebrow-*`, which is why it runs once, before anything else in the upgrade: it refuses a project that already uses `--eyebrow-*` unless `--force` says the `--label-*` names are still the old ones.
+- **The laptop step is gone.** Between 960px and 1439px, Display/XL now reads 56px and Display/M 40px, where 8.x set them smaller. Check hero layouts at that width.
+- **The old classes only set size and line height.** The new classes set all four dimensions, so a renamed element may change weight or tracking if it relied on inheriting them.
 
 ---
 
@@ -2289,7 +2425,7 @@ A corner has three layers. Components read only the middle one, the roles.
 | --- | --- | --- |
 | The switch | `--radius-scale` | Nobody directly. `0` squares every stylistic corner; `1` draws them at their designed size; a value between scales them in proportion. The engine ships `0` |
 | The roles | `--radius-control`, `--radius-surface`, `--radius-detail` | Every `--<component>-radius` token. Each role is a step multiplied by the switch |
-| The steps | `--radius-xs` … `--radius-xl`, `--radius-full` | The roles. A component never names a step |
+| The steps | `--radius-none`, `--radius-2xs` … `--radius-6xl`, `--radius-full` | The roles. A component never names a step |
 
 **The roles say what kind of thing a corner is on**, not how big it is:
 
@@ -2323,7 +2459,7 @@ The segmented thumb and the field's color swatch both use this form.
 
 ### The steps
 
-Five steps and a capsule for the roles to point at. Apply a step directly only in a one-off that is not a component; there are no utility classes for radius.
+The steps and a capsule for the roles to point at. Apply a step directly only in a one-off that is not a component; there are no utility classes for radius.
 
 ```css
 --toast-radius: var(--radius-surface);
@@ -2336,11 +2472,18 @@ border-radius: var(--toast-radius);
 | `var(--radius-control)` | `--radius-s` × scale |
 | `var(--radius-surface)` | `--radius-m` × scale |
 | `var(--radius-detail)` | `--radius-xs` × scale |
+| `var(--radius-none)` | 0px |
+| `var(--radius-2xs)` | 2px |
 | `var(--radius-xs)` | 4px |
 | `var(--radius-s)` | 8px |
 | `var(--radius-m)` | 12px |
 | `var(--radius-l)` | 16px |
 | `var(--radius-xl)` | 24px |
+| `var(--radius-2xl)` | 32px |
+| `var(--radius-3xl)` | 40px |
+| `var(--radius-4xl)` | 48px |
+| `var(--radius-5xl)` | 56px |
+| `var(--radius-6xl)` | 64px |
 | `var(--radius-full)` | 999px: circles and capsules, never multiplied |
 
 ---
@@ -2551,6 +2694,10 @@ Named by intent, these compose primitives. Components and product code read this
 | `--motion-element-text-distance` | `--space-l` | How far split text rises. 16px. |
 | `--motion-element-scale-from` | `0.9` | Where a scale entrance starts. |
 | `--motion-element-blur-from` | `10px` | Where a blur entrance starts. |
+| `--motion-element-sweep-duration` | `--duration-l` | How long a sweep's character takes to sharpen in from its blur. 1000ms. |
+| `--motion-element-sweep-color-duration` | `--duration-xl` | How long its colour holds and settles to ink, on the fade easing. 1200ms. |
+| `--motion-element-sweep-blur-from` | `7px` | Where a sweep's character starts its blur. Softer than a blur entrance. |
+| `--motion-element-sweep-colors` | unset | The colours a sweep passes through, first character to last. A brand sets them in `theme.css`; unset, a sweep is a blur and fade. |
 
 ### Feedback and surface
 
@@ -2695,7 +2842,7 @@ Sizing each control by hand works, but it puts a `data-size` on every field, seg
 
 | Control | Default | Compact |
 |---|---|---|
-| Text input, select, [field](/components/field.html) | 44px, `--body-size` | 36px, `--font-xs` |
+| Text input, select, [field](/components/field.html) | 44px, `--body-m-size` | 36px, `--font-xs` |
 | [Button](/components/button.html) | `--font-m` type, `--space-l` / `--space-xl` padding | `data-size="small"`: `--font-xs` type, `--space-m` / `--space-l` padding, about 37px; never under `--button-min-height-compact` (36px) |
 | [Segmented control](/components/form.html#segmented-control), every variant | padding plus line box, 42 to 48px | 36px, `--font-xs` |
 | [Number input](/components/number-input.html) | 48px | 36px, `--font-xs` |
@@ -2818,7 +2965,7 @@ Three looks come from the first two tokens alone:
 - **A picture is an [Image](/components/image.html)**, even one shown on a ground the way a logo page does (`data-frame="ground"`).
 - **Anything that is not a picture is an [Asset Card](/components/asset-card.html)**: a font specimen, a swatch, an inline SVG logo, a light and dark pair, or anything with actions.
 - **A social or ad format is a [Format Card](/components/format-card.html).**
-- **A video is a [BD Video](/components/bd-video.html).** A grid of pictures or videos is a [Gallery](/components/gallery.html), each tile in its own frame.
+- **A video is a [BD Video](/components/bd-video.html).** A set of pictures that opens full screen is a [Gallery](/components/gallery.html), each tile in its own frame.
 
 ### How a preview fits what it holds
 
@@ -3057,7 +3204,7 @@ The website is also a channel — one of the places the brand meets an audience 
 | X card image | 1200×628 | JPG/PNG | 1 MB | `summary_large_image`; usually the OG image reused |
 | Favicon | SVG source + 32×32 PNG + ICO | SVG/PNG/ICO | – | avatar logo variant; lives in `assets/icons/` |
 | Apple touch icon | 180×180 | PNG | – | `assets/icons/apple-touch-icon.png` |
-| Page imagery | ratio set at render | – | – | `.img` + `data-ratio="1x1 / 3x2 / 4x3 / 16x9 / 21x9"`, crop with the [image component](/components/image.html), not in the export |
+| Page imagery | ratio set at render | – | – | `.img` + `data-ratio="4x5 / 1x1 / 3x2 / 4x3 / 16x9 / 21x9"`, crop with the [image component](/components/image.html), not in the export |
 
 _Specs verified against platform documentation: 2026-07-05._
 
@@ -3553,7 +3700,7 @@ sections above.
 | `--app-nav-color-hover` | `var(--text-primary)` | Hover color |
 | `--app-nav-color-current` | `var(--text-accent)` | Current destination color |
 | `--app-nav-icon-size` | `1.5rem` | Icon glyph size |
-| `--app-nav-label-size` | `var(--label-size)` | Label size — steps 14px under 960px, 12px above |
+| `--app-nav-label-size` | `var(--eyebrow-size)` | Label size, 12px at every width |
 | `--app-nav-badge-size` | `1.125rem` | Badge bubble size |
 | `--app-nav-badge-font-size` | `var(--font-3xs)` | Badge count size |
 | `--app-nav-badge-background` | `var(--status-danger)` | Badge fill |
@@ -4497,7 +4644,7 @@ One `gsap.context` per page container is the whole teardown: the router reverts 
 | Split text | `data-bd-text` | `data-bd-text="words"` |
 | Exit | `data-bd-leave` | `data-bd-leave="fade"` |
 | Sequence | `data-bd-stagger` on the parent | `data-bd-stagger="3"` |
-| Modifiers | `data-bd-delay`, `data-bd-faded`, `data-bd-scrub`, `data-bd-from-*`, `data-bd-parallax`, `data-bd-refresh`, `data-bd-replay` | `data-bd-delay="120"` |
+| Modifiers | `data-bd-delay`, `data-bd-faded`, `data-bd-scrub`, `data-bd-from-*`, `data-bd-parallax`, `data-bd-refresh`, `data-bd-replay`, `data-bd-sweep-by` | `data-bd-delay="120"` |
 | Chrome | `data-bd-chrome` on persistent chrome; entrances only | `data-bd-chrome` |
 
 One mechanism per element. An element carrying both `data-bd-enter` and `data-bd-animate` warns and keeps the entrance. The engine reads the `--motion-element-*` tokens and nothing below them; there are no component tokens.
@@ -4527,6 +4674,7 @@ A group of scroll reveals. The parent sequences its children; each child plays o
 | `scale` | 90%, faded |
 | `blur-in` | a 10px blur, faded |
 | `lines`, `words`, `chars` | the text split with SplitText, the units playing in sequence: lines and words rise and fade, characters fade |
+| `sweep` | a heading split into characters that sharpen in from a blur in the brand's colours and settle to ink ([Colour sweep](#colour-sweep)) |
 | `none` | nothing: shown at once. The opt-out, for an element that must keep still under a generator or a parent that would otherwise sequence it |
 
 A split entrance is one mechanism with the rest: a title held by the curtain and sequenced in its group takes the same delay as its siblings, then runs its own stagger. `chars` is for headings; on any other element it is read as `words`.
@@ -4575,12 +4723,28 @@ A `data-bd-scrub-group` parent scrubs all of its `data-bd-animate` children on o
 | `words` | each word, rising and fading | 2 × |
 | `lines` | each line, rising and fading | 3 × |
 | `list` | each `li`, rising and fading; no split | 2 × |
+| `sweep` | each character, sharpening in from a blur in its colour, settling to ink ([Colour sweep](#colour-sweep)) | 1 × (words: 2 ×) |
 
 ```html
-<p class="text-size-l" data-bd-text="words">Words arrive one at a time…</p>
+<p class="body-l" data-bd-text="words">Words arrive one at a time…</p>
 ```
 
 The split is live: SplitText re-splits when the fonts finish loading and when the width changes, so lines measured against a fallback font are redrawn, not stranded. The units are spans, never divs, so a heading's markup stays valid. `chars` is for headings, where SplitText labels the heading with its text and hides the characters from assistive technology; on anything else it is read as `words`, because a label on a paragraph is naming-prohibited. `data-bd-text` and `data-bd-scrub` never combine.
+
+## Colour sweep
+
+`sweep` splits a heading into characters. Each one starts unseen and blurred, tinted by its place along `--motion-element-sweep-colors` (the first character takes the first colour, the last the last), then sharpens in and settles to the heading's own colour. Opacity and blur run on the enter curve over `--motion-element-sweep-duration`; the colour runs on the fade curve over the longer `--motion-element-sweep-color-duration`, so each character is seen in its colour before it turns to ink. It works on both mechanisms: `data-bd-enter="sweep"` on arrival, `data-bd-text="sweep"` on scroll.
+
+```html
+<h1 data-bd-enter="sweep">Every decision starts here</h1>
+<h2 data-bd-text="sweep" data-bd-sweep-by="words">Every decision starts here</h2>
+```
+
+- **Colours come from the brand.** The engine ships none, so without them a sweep is a blur and fade. A brand sets its stops in `theme.css`; a section can set its own on the section, because the stops are read from the heading. One stop gives a one-colour sweep. Any colour format works: the browser mixes each character's colour, the engine never parses one.
+- **The ink is always live.** Each character's colour is a mix of its stop and `currentColor`, and only the stop's share is animated. A theme switch mid-run, or a link inside the heading, lands on the right colour.
+- **Whole words.** `data-bd-sweep-by="words"` sweeps words instead of characters, a group step apart.
+- **Headings only.** On anything else `sweep` is read as `words`. `data-bd-faded` is ignored on a sweep: it always starts unseen.
+- **A page title.** A docs site sets `titleMotion: 'sweep'` in `docs.config.js`; the default stays `slide-up`.
 
 ## Groups and staggers
 
@@ -4616,7 +4780,7 @@ Set `window.bdAnimateConfig` before the script loads. Every key is optional.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `stagger` | `{ chars: 1, words: 2, lines: 3, list: 2, group: 2 }` | Multipliers of `--motion-element-stagger-duration` per kind of sequence |
+| `stagger` | `{ chars: 1, sweep: 1, words: 2, lines: 3, list: 2, group: 2 }` | Multipliers of `--motion-element-stagger-duration` per kind of sequence |
 | `spreadSteps` | `12` | The cap on any group's spread, in steps |
 | `manual` | `false` | Skip the automatic first-load init; the page calls the API itself (the way the motion experiment page does) |
 | `reducedMotion` | unset | `true` forces the reduced-motion path, so a test page can walk it without changing a system setting |
@@ -4683,7 +4847,9 @@ Until it has played, an element's own CSS `transition` is switched off. The engi
 - Focus landing inside anything still pending completes it at once, so a Tab into a list mid-stagger or a link below the fold is never invisible.
 - Under `prefers-reduced-motion: reduce` no tween runs: everything is shown on init with transforms cleared, exits resolve at once, and the stylesheet's guard does not apply. A preference that changes mid-session is honoured: everything still held is shown.
 - `data-bd-scrub` goes on media only. Text at an opacity the scroll position decides fails contrast for as long as the reader pauses.
-- `chars` goes on headings only, where SplitText's label-and-hide treatment is valid; on anything else it is read as `words`. Never on a heading with an interactive child: the label flattens the control's name.
+- `chars` and `sweep` go on headings only, where SplitText's label-and-hide treatment is valid; on anything else they are read as `words`. Never on a heading with an interactive child: the label flattens the control's name.
+- A sweep's colour and blur are transient: each character reaches full ink within its colour duration, and the whole heading within the spread cap after that. Each brand stop should still reach 3:1 against the page in both themes, because the colour is meant to be seen.
+- A sweep draws each character on its own layer while it blurs (`will-change`, cleared on completion): Safari otherwise leaves a hairline seam across the line.
 - `data-bd-faded` is a transient from-state. Text at 20% opacity fails contrast, so it only ever appears on something that plays as soon as it reaches the viewport.
 - Every finished tween clears its transform and filter, so nothing animated is left as a containing block for a fixed descendant or on a compositing layer.
 - Print sees the finished page: the stylesheet shows everything under `@media print`.
@@ -4704,6 +4870,7 @@ Until it has played, an element's own CSS `transition` is switched off. The engi
 - Don't give one element two mechanisms; the entrance wins and the other is ignored.
 - Don't put a reveal inside a scrolling panel, a dialog, a collapsed section or anything hidden at init. Reveals watch the window's scroll, so an element below a panel's own fold never plays and stays hidden; give the opener a `data-bd-replay`, or call `bdAnimateReveal` when it opens.
 - Don't use `lines` on prose; it is for titles. `words` on a lead paragraph, `chars` on a heading.
+- Don't sweep every heading. It is a moment: a page title, a hero. Every section heading sweeping on scroll turns it into wallpaper.
 - Don't hardcode a duration or ease on a tween of your own; read the element tokens as the engine does ([Motion](/foundations/motion.html#in-gsap)).
 
 ## CSS reference
@@ -4728,6 +4895,7 @@ This section documents how the component is built. For usage, see the sections a
 | `.js:not(.bd-animate-off) [data-bd-enter]:not([data-bd-revealed])`, `[data-bd-animate]` (same form) | The element's own `transition` off until it has played, so it cannot fight the tween; every motion preference |
 | `html.bd-animate-off` | The timed release: the guard no longer applies |
 | `[data-bd-revealed]` | Stamped by the engine on every element that has played |
+| `.bd-split-word` | The word around a `chars` or `sweep` split's characters; `white-space: nowrap`, so a line never breaks inside a word |
 | `html[data-bd-ready]` | The engine has run its first init |
 
 ### BD Audio
@@ -4812,6 +4980,154 @@ The `isMuted` predicate is read at play time, never captured at init — load or
 ## CSS reference
 
 BD Audio ships no CSS — it is a behaviour-only module. The sound toggle UI (button, state, storage) belongs to the consuming site.
+
+### BD Carousel
+
+# BD Carousel
+
+When should a row of things swipe rather than wrap? When the reader looks at one at a time and the order matters: a set of images opened full screen, a run of quotes, the steps of a story. BD Carousel is that row. The track is CSS, a scroll-snap row that swipes by touch and trackpad with no script at all; `assets/js/bd-carousel.js` adds previous and next buttons, a count that says where you are, the arrow keys, and a slide that comes fully into view when it takes focus. Companion styles live in `bd-carousel.css`.
+
+The root needs `data-bd-carousel` and the track `data-bd-carousel-track`; every child of the track is a slide. The buttons and the count are optional and may sit anywhere inside the root, so a page can put them where its design says: under the row, either side of it, or in a header.
+
+---
+
+## Basic usage
+
+Swipe the row, press the buttons, or tab to a button and use the arrow keys.
+
+```html
+<div class="bd-carousel" data-bd-carousel role="region"
+     aria-roledescription="carousel" aria-label="Applied work">
+  <div class="bd-carousel-track" data-bd-carousel-track>
+    <div class="bd-carousel-slide" role="group"
+         aria-roledescription="slide" aria-label="1 of 4">…</div>
+    <!-- … -->
+  </div>
+  <div class="bd-carousel-controls">
+    <button type="button" class="button" data-variant="outline" data-icon-only
+            data-size="small" data-bd-carousel-prev aria-label="Previous slide">
+      <span class="svg-icn" data-icon="chevron-left">…</span>
+    </button>
+    <span class="bd-carousel-count" data-bd-carousel-count></span>
+    <button type="button" class="button" data-variant="outline" data-icon-only
+            data-size="small" data-bd-carousel-next aria-label="Next slide">
+      <span class="svg-icn" data-icon="chevron-right">…</span>
+    </button>
+  </div>
+</div>
+```
+
+Leave the count empty: the script writes it.
+
+---
+
+## Slides in view
+
+`--bd-carousel-per-view` sets how many slides fill the row. The default is one. A fraction lets the next slide peek in, which tells a reader there is more without a word.
+
+```css
+/* In the site's own stylesheet, on the carousel that needs it */
+.quotes.bd-carousel {
+  --bd-carousel-per-view: 1.25;
+}
+```
+
+`data-snap` sets where a slide stops: `start` (the default), `center`, or `none` for a free scroll.
+
+---
+
+## Mouse drag
+
+Touch and trackpads scroll the row on their own; a mouse cannot. Add `data-bd-carousel-drag` to the root and a mouse drags it: the row follows the pointer, and on release it moves one slide if the drag went past 60px, or settles back if not. Snap is held off while the button is down, and the click that ends a drag is not passed to what lies under it. Where the carousel has buttons, the track takes `tabindex="-1"` so a press moves focus into the row and the arrow keys work after a drag; without buttons it is left alone, so the keyboard can still reach the row. The Gallery lightbox has it on.
+
+```html
+<div class="bd-carousel" data-bd-carousel data-bd-carousel-drag …>…</div>
+```
+
+---
+
+## JavaScript
+
+**The row works without the script.** It swipes by touch and trackpad, and Tab moves along anything focusable inside it. Load `assets/js/bd-carousel.js` for:
+
+- **The buttons.** Previous and next move one slide. At either end the button is marked `aria-disabled="true"`, never `disabled`, so a keyboard reader is not thrown off it.
+- **The count.** `4 / 8`, written into every `[data-bd-carousel-count]` in the root, in a polite live region so a screen reader hears where it landed. It follows the row however it moved: a button, a swipe, a key or another script.
+- **Keys.** With focus anywhere inside the root, the left and right arrows move one slide, Home and End jump to the ends. A text field inside a slide keeps its own arrow keys.
+- **Mouse drag,** with `data-bd-carousel-drag` (see above).
+- **Focus into view.** A slide that takes focus scrolls fully into view. The browser does not do this for an element already partly visible, which is what leaves a keyboard reader on a half-hidden card.
+
+The script starts itself on `DOMContentLoaded` and after each page transition (`bd:after-nav`), once per carousel. Every listener lives on an element inside the carousel, so a page swap takes them with it.
+
+### API
+
+| Call or event | What it does |
+|---|---|
+| `window.initBdCarousel(scope)` | Binds every carousel in `scope`, or `scope` itself. A bound carousel is skipped, so calling it twice is safe |
+| `window.bdCarouselGoTo(root, index, { instant })` | Moves to slide `index` (from 0). `instant: true` skips the smooth scroll, for a row opening at a given slide |
+| `bd-carousel:change` | Bubbles from the root when the current slide changes. `detail: { index, count }` |
+
+Under `prefers-reduced-motion: reduce` every move is instant.
+
+---
+
+## Accessibility
+
+- Give the root `role="region"`, `aria-roledescription="carousel"` and an `aria-label` that names what is in it.
+- Give each slide `role="group"`, `aria-roledescription="slide"` and `aria-label="N of M"`.
+- The buttons are real `<button>`s with an `aria-label` (`Previous slide`, `Next slide`) and brand icons only.
+- The count is announced politely and whole; the script sets `aria-live` and `aria-atomic`.
+- No autoplay. A carousel that moves on its own needs a visible pause control (WCAG 2.2.2), and this one never moves on its own.
+- The track keeps `--focus-reach` of room inside its clip edge, so a focused slide's ring is never cut.
+
+---
+
+## Usage rules
+
+**Do**
+
+- Use it where the reader looks at one item at a time and the order matters
+- Keep the buttons when the row is used with a mouse; swiping is not a desktop habit
+- Call `initBdCarousel(scope)` after writing a carousel into the page from a script
+
+**Don't**
+
+- Don't use it for a row of filters: that is a [scroller](/components/scroller.html)
+- Don't hide content a reader needs to compare side by side in a carousel
+- Don't add autoplay, looping or dots here. They are on the roadmap, and autoplay brings a pause control with it
+
+---
+
+## CSS reference
+
+This section documents how the component is built. For usage, see the sections above.
+
+### Tokens
+
+| Token | Default | What it controls |
+|---|---|---|
+| `--bd-carousel-per-view` | `1` | Slides in view; a fraction lets the next peek |
+| `--bd-carousel-gap` | `var(--space-l)` | The gap between slides |
+| `--bd-carousel-controls-gap` | `var(--space-s)` | The gap between the buttons and the count |
+| `--bd-carousel-section-gap` | `var(--space-m)` | The gap between the track and the controls |
+| `--bd-carousel-focus-room` | `var(--focus-reach)` | Room inside the clip edge for a focus ring |
+| `--bd-carousel-disabled-opacity` | `var(--opacity-disabled)` | A button at either end |
+
+### Selectors
+
+| Selector | Purpose |
+|---|---|
+| `.bd-carousel` | The root: a column holding the track and any controls |
+| `.bd-carousel-track` | The scroll-snap row: `grid-auto-flow: column`, hidden scrollbar, `overscroll-behavior-x: contain` |
+| `.bd-carousel-track > *` | A slide: `scroll-snap-align: start` |
+| `.bd-carousel[data-snap="center\|none"]` | Snap to the centre, or not at all |
+| `.bd-carousel-controls` | A centred row for the buttons and the count |
+| `.bd-carousel-count` | Tabular figures and a minimum width, so the buttons beside it never move |
+| `.bd-carousel [aria-disabled="true"]` | A button at either end: faded, default cursor |
+| `.bd-carousel[data-bd-carousel-drag] .bd-carousel-track`, `.is-dragging` | A grab cursor; while dragging, snap and smooth scrolling are off |
+
+### Key rules
+
+Each slide is `calc((100% - (per-view − 1) × gap) / per-view)` wide. Smooth scrolling applies only under `prefers-reduced-motion: no-preference`.
 
 ### BD Cursor
 
@@ -5119,7 +5435,7 @@ The two authored elements and nothing else. No attributes means no generated scr
 </div>
 ```
 
-Use it when the only decision on offer is play or stop — a 10-second product loop, a gallery tile, a silent process film. Add a control the moment the visitor needs to do something the centre button cannot express.
+Use it when the only decision on offer is play or stop — a 10-second product loop, a silent process film. Add a control the moment the visitor needs to do something the centre button cannot express.
 
 ## Full controls
 
@@ -5583,10 +5899,10 @@ Each title drops two rungs below 960px. A [media cover](#covers-with-an-image) h
 
 ```html
 <a href="/glossary.html" class="book-cover" data-variant="media">
-  <div class="book-cover-media">
-    <img src="/assets/images/illustrations/artwork/glossary.png" width="800" height="500" alt="" loading="lazy">
+  <div class="book-cover-media" data-color="blue">
+    <svg class="os-illustration" data-os-illustration="glossary" viewBox="0 0 500 500" aria-hidden="true">…</svg>
   </div>
-  <header class="book-cover-header">
+  <header class="book-cover-header" data-color="blue">
     <div class="book-cover-trailing">…</div>
   </header>
   <div class="book-cover-body">
@@ -6471,7 +6787,7 @@ This section documents how the component is built. For usage, see the sections a
 | `--button-border` | `var(--button-color)` | Border stroke |
 | `--button-text-color` | `var(--text-inverted)` | Text color |
 | `--button-font` | `var(--font-primary)` | Font family |
-| `--button-text-size` | `var(--body-size)` | Text size |
+| `--button-text-size` | `var(--body-m-size)` | Text size |
 | `--button-leading` | `var(--line-height-m)` | Line height. The block padding gives back everything above `--line-height-xs`, so a one-line button is the same height whatever this is set to. The text variant re-points it to `--line-height-l` |
 | `--button-padding-y` | `var(--space-m)` | Vertical padding |
 | `--button-padding-x` | `var(--space-xl)` | Horizontal padding |
@@ -7465,7 +7781,7 @@ This section documents how the component is built. For usage, see the sections a
 | Property | Value |
 |---|---|
 | Font family | `var(--font-quaternary)` |
-| Font size | `calc(var(--body-size) - .2em)` |
+| Font size | `calc(var(--body-m-size) - .2em)` |
 | Background | `color-mix(in srgb, var(--text-primary), var(--alpha-5))` |
 | Padding | `var(--space-2xs) var(--space-xs)` |
 | Border radius | `var(--code-radius)` → `var(--radius-detail)` |
@@ -7481,7 +7797,7 @@ This section documents how the component is built. For usage, see the sections a
 | Padding | `var(--space-l)` |
 | Overflow | `overflow-x: auto` |
 | Font family | `var(--font-quaternary)` |
-| Font size | `calc(var(--body-size) - 2px)` |
+| Font size | `calc(var(--body-m-size) - 2px)` |
 | Line height | `var(--line-height-xl)` |
 
 `pre code` resets the inline code background, padding, and border-radius to prevent stacking.
@@ -8280,7 +8596,7 @@ It inherits all three divider tokens; `--divider-spacing` still supplies the blo
 
 ### Eyebrow divider
 
-Add `.divider--eyebrow` to put the label at the start of the line as an eyebrow, with the rule running on to the right. It breaks a long page into numbered parts ("Part 1", "Part 2"). The label reads the label role tokens and is uppercased, so it changes with every other eyebrow when a theme retunes them.
+Add `.divider--eyebrow` to put the label at the start of the line as an eyebrow, with the rule running on to the right. It breaks a long page into numbered parts ("Part 1", "Part 2"). The label reads the eyebrow tokens (`--eyebrow-*`) and is uppercased, so it changes with every other eyebrow when a theme retunes them.
 
 ```html
 <div class="divider divider--labelled divider--eyebrow">Part 2</div>
@@ -8933,7 +9249,7 @@ Sometimes what hangs off the trigger is not a list of things to choose but a pie
   <button class="dropdown-trigger button" data-variant="transparent" data-icon-only data-size="xsmall"
           type="button" aria-expanded="false" aria-label="About AA normal text">…</button>
   <div class="dropdown-menu" data-variant="panel" tabindex="-1">
-    <p class="text-size-s">The floor for body copy. Text under 24px, or under 19px bold, needs 4.5:1.</p>
+    <p class="body-s">The floor for body copy. Text under 24px, or under 19px bold, needs 4.5:1.</p>
   </div>
 </div>
 ```
@@ -8945,8 +9261,8 @@ Several pieces of content stack on the panel's own gap. Group two pieces tighter
 ```html
 <div class="dropdown-menu" data-variant="panel" tabindex="-1">
   <p class="label">Contrast checks</p>
-  <p class="text-size-s">Normal text needs 4.5:1 and large text 3:1…</p>
-  <a class="text-size-s" href="…">Read WCAG 1.4.3</a>
+  <p class="body-s">Normal text needs 4.5:1 and large text 3:1…</p>
+  <a class="body-s" href="…">Read WCAG 1.4.3</a>
 </div>
 ```
 
@@ -9355,8 +9671,8 @@ This section documents how the component is built. For usage, see the sections a
 | Token | Default | What it controls |
 |---|---|---|
 | `--field-height` | `var(--target-min)` | The box's minimum height — and the bare input's, since both read it |
-| `--field-height-s`, `--field-height-l` | `2.25rem`, `var(--5xl)` | What the two sizes re-point it to; the bar's control height reads the small one |
-| `--field-font` | `var(--body-size)` | Text size |
+| `--field-height-s`, `--field-height-l` | `2.25rem`, `var(--5xl)` | What the two sizes re-point it to; the bar's control height reads the small one. The three heights are the engine's fallbacks: a project sets its own field sizes in its `theme.css` (in Figma they live in each website file, not in the engine library) |
+| `--field-font` | `var(--body-m-size)` | Text size |
 | `--field-padding-x` | `var(--space-l)` | The input's edge padding; the icon takes it as its margin and hands the input `--space-m` |
 | `--field-padding-y` | `var(--space-m)` | The input's vertical padding; a bar and the small size zero it |
 | `--field-icon-size` | `1.25rem` | Icons and controls inside the box, via `--icon-size` |
@@ -9439,7 +9755,7 @@ The bottom region alone, centred. This is what a tool page or a small site ships
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-bottom" data-layout="center">
-      <p class="text-size-small text-secondary">© 2026 By Default</p>
+      <p class="body-s text-secondary">© 2026 By Default</p>
     </div>
   </div>
 </footer>
@@ -9451,7 +9767,7 @@ Drop `data-layout="center"` and the copyright falls to the start while the legal
 
 ```html
 <div class="footer-bottom">
-  <p class="text-size-small text-secondary">© 2026 By Default</p>
+  <p class="body-s text-secondary">© 2026 By Default</p>
   <nav class="footer-legal" aria-label="Legal">
     <a class="footer-link" href="/terms">Terms of use</a>
     <a class="footer-link" href="/privacy">Privacy notice</a>
@@ -9686,7 +10002,7 @@ All standard text input types are styled globally:
 <input type="tel" placeholder="Phone">
 ```
 
-**Properties:** full width, `font-size: var(--field-font)` (`--body-size`), `padding: var(--field-padding-y) var(--field-padding-x)`, a `--field-height` floor of `--target-min`, border from `var(--input-border)`, `var(--field-radius)` corners, smooth focus transition.
+**Properties:** full width, `font-size: var(--field-font)` (`--body-m-size`), `padding: var(--field-padding-y) var(--field-padding-x)`, a `--field-height` floor of `--target-min`, border from `var(--input-border)`, `var(--field-radius)` corners, smooth focus transition.
 
 An input that carries something inside it — an icon, a clear button, a password toggle — is wrapped in a [Field](field.html). The bare input stays the answer everywhere else.
 
@@ -9703,7 +10019,7 @@ An input that carries something inside it — an icon, a clear button, a passwor
 | Size | `--field-height` | `--field-font` | `--field-padding-x` |
 |---|---|---|---|
 | `small` | `--field-height-s` (36px) | `--font-xs` | `--space-m` |
-| default | `--target-min` (44px) | `--body-size` | `--space-l` |
+| default | `--target-min` (44px) | `--body-m-size` | `--space-l` |
 | `large` | `--field-height-l` (56px) | `--font-m` | `--space-xl` |
 
 ---
@@ -10374,12 +10690,12 @@ This section documents how the component is built. For usage, see the sections a
 | `--input-border` | `var(--border-secondary)` | Default border color |
 | `--input-background` | `var(--background-primary)` | Input background |
 | `--input-text` | `var(--text-plain)` | Input text color |
-| `--select-caret` | an SVG data URI, `#666` light, `--warm-400` dark | The closed select's caret wherever the select is not `appearance: base-select` (Safari, Firefox, a `size="1"` select). A data URI cannot read a token, so a brand that re-points its text colors re-points this with its own artwork |
+| `--select-caret` | an SVG data URI, `#666` light, `#a3a3a3` (`--neutral-300`) dark | The closed select's caret wherever the select is not `appearance: base-select` (Safari, Firefox, a `size="1"` select). A data URI cannot read a token, so a brand that re-points its text colors re-points this with its own artwork |
 | `--input-placeholder` | `var(--text-faded)` | Placeholder text color |
 | `--input-focus` | `var(--text-primary)` | Focus ring color, for every control, not only inputs |
 | `--field-height` | `var(--target-min)` | Minimum height of every text control; `data-size` and the bar re-point it |
 | `--field-height-s`, `--field-height-l` | `2.25rem`, `var(--5xl)` | The small and large heights; the bar's control height reads the small one |
-| `--field-font` | `var(--body-size)` | Text size of every text control |
+| `--field-font` | `var(--body-m-size)` | Text size of every text control |
 | `--field-padding-x`, `--field-padding-y` | `var(--space-l)`, `var(--space-m)` | Inner padding; a `.field` hands the icon the horizontal one |
 | `--field-icon-size` | `1.25rem` | Icons and controls inside a `.field` |
 | `--form-label-width` | `10rem` | The side-label column |
@@ -10543,6 +10859,7 @@ Three steps, not five. The scale pointed at `--max-width-*` until 2026-09-23, wh
 
 | Value | Ratio | Use |
 |---|---|---|
+| `4x5` | 4:5 | Portrait: the house ratio for an image that also goes to social; a gallery tile shows its centre square |
 | `1x1` | 1:1 | Square |
 | `3x2` | 3:2 | Standard photo |
 | `4x3` | 4:3 | Classic |
@@ -10627,6 +10944,45 @@ Note `alt=""` on a captioned image. A caption that already names what the pictur
 
 ---
 
+## When an image is missing
+
+A design-system image whose file fails to load shows a placeholder in its place, never the browser's broken-image icon. It keeps the box the picture would have filled, so the captions, titles and grid round it stay exactly where they were. It works in production as well as development, on every site the engine runs. `missing-image.js` does it; there is nothing to add to the markup.
+
+**What it says.** The image's alt text first (or its `aria-labelledby`, `aria-label` or `title`), because it is what was meant to be there; "Image missing" covers an image without one. How much shows depends on the box's own width, not the screen's:
+
+| Box width | Shows |
+|---|---|
+| Under 160px | The icon |
+| 160 to 320px | The icon and "Image missing" |
+| 320 to 640px | The icon and the alt text, two lines at most |
+| 640px and over | The icon, the alt text and "Image missing" |
+
+**Its shape.** `data-ratio` when the image has one, else the ratio of its `width` and `height` attributes (a card's image may carry them), else 4:3. A gallery tile keeps the gallery's own ratio. Its corners, border and ground are the media frame's, so a brand that rounds or removes its frame gets the same here.
+
+**What counts as missing:**
+
+- A file that answers 404, a link that expired, a host the security policy blocks, a file the browser can't decode, `src=""`, or the network dropping. Each fires the image's `error` event, which the script hears.
+- An image that failed before the script loaded. The script checks every image once on load and after each page swap.
+- An image with no `src` at all. It requests nothing, so it never fails; the check on load finds it. An image in a `<picture>` with sources, or one a lazy-loading script fills from `data-src`, is left to its source.
+
+An image still loading, or a lazy one not yet in view, is never missing. If a missing image loads after all, the placeholder goes and the image comes back.
+
+**Images built later.** The script hears every image in the document and checks each page again after a page swap. A script that builds images itself (a carousel, a filter) and may add one that already failed calls `window.initMissingImage(element)` on what it built. One that removes a failed image removes its placeholder too: the placeholder stays where it was.
+
+**Which images.** `.img`, a card's image (`.card-image`) and a gallery tile (`.gallery-media`). A logo, an avatar (which falls back to initials) and anything a third party draws keep their own behaviour.
+
+```html
+<!-- What the script makes of <img class="img" data-width="m" data-ratio="16x9" src="…" alt="Business cards on a desk"> -->
+<img class="img" data-width="m" data-ratio="16x9" src="…" alt="Business cards on a desk" data-missing-image>
+<div class="img img-missing" data-width="m" data-ratio="16x9" role="img" aria-label="Business cards on a desk">
+  <span class="svg-icn" data-icon="photo-x" aria-hidden="true">…</span>
+  <p class="img-missing-alt">Business cards on a desk</p>
+  <p class="img-missing-label">Image missing</p>
+</div>
+```
+
+---
+
 ## Image in markdown
 
 Markdown's `![alt](src)` emits a bare `<img>`: no class, no attributes, no figure. `{{image: …}}` is the way to write an image in any `cms/*.md` page. It expands at build time, puts each attribute on the right element, and takes markdown in the caption.
@@ -10641,7 +10997,7 @@ Markdown's `![alt](src)` emits a bare `<img>`: no class, no attributes, no figur
 | `alt` | Yes | Any text; `alt=""` for a decorative image |
 | `caption` | No | Inline markdown |
 | `width` | No | `s` `m` `l` |
-| `ratio` | No | `1x1` `3x2` `4x3` `16x9` `21x9` |
+| `ratio` | No | `4x5` `1x1` `3x2` `4x3` `16x9` `21x9` |
 | `align` | No | `left` `center` `right` |
 | `float` | No | `left` `right` |
 | `frame` | No | `none` `ground` |
@@ -10665,6 +11021,8 @@ The shortcode runs in markdown bodies only. A `page` or `tool` body is raw HTML 
 - Use `alt=""` when the image is decorative, or when a caption beside it already says the same thing. An empty alt tells a screen reader to skip the image; a missing alt makes it read the filename.
 - Do not repeat the caption in the alt text. The caption is already announced.
 - Do not put words into a placeholder image with `?text=` while the alt is empty — that is content nobody using a screen reader can reach.
+- A missing image is read once, by its name, from the placeholder (`role="img"` with the image's alt, `aria-labelledby`, `aria-label` or `title`); the placeholder's words are presentational, so they are not read twice. A decorative image (`alt=""` with no `aria-label` naming it, `aria-hidden`, or a presentation role) has a silent placeholder. `npm run verify:missing-image` checks these cases in a browser.
+- In forced colours the placeholder keeps an outline, so it has an edge even with its frame off.
 - A floated image stays in the reading order where it is written, so put it before the paragraph it belongs to, not after.
 
 ---
@@ -10727,6 +11085,10 @@ This section documents how the component is built. For usage, see the sections a
 | `.img[data-frame]` | `none` removes the frame; `ground` adds the media ground and padding |
 | `:is(.img, figure)[data-float]` | `float: inline-start / inline-end`, clamped to `min(width, 50%)` |
 | `[data-align]` | Foundation utility, section 6 — `margin-inline` plus `justify-self` |
+| `.img-missing` | The placeholder `missing-image.js` puts in place of an image that failed to load; carries the image's layout classes (`.img`, `.card-image`, `.gallery-media`) and its `data-width`, `data-ratio`, `data-float`, `data-frame` and `data-align`, nothing else |
+| `div.img-missing` | `display: flex`, at element and class weight so a later single-class `display: block` cannot stack its content |
+| `.img-missing-alt`, `.img-missing-label` | Its alt text and "Image missing", shown by width through `@container` queries |
+| `img[data-missing-image]` | The failed image, hidden while its placeholder shows. The script's own marker, not `.is-error`, so an author's `.is-error` on an image is never hidden or shown by it |
 | `.docs-main:has(:is(.img, figure)[data-float])` | Docs-site only: contains a float loose in markdown prose |
 
 ### Key rules
@@ -10736,6 +11098,8 @@ Width and ratio are two custom properties, not two declarations, so either can b
 Float sides are logical — `inline-start` / `inline-end`, `margin-inline` — so the gap stays on the text-facing side under `dir="rtl"`. The value names stay `left` and `right` to match `data-align`.
 
 The float releases at `max-width: 768px` in the design system, and again on the content-column width in the docs site, because a sidebar can leave a narrow column inside a wide window.
+
+The missing-image placeholder steps its content with `@container` queries on its own width (`container-type: inline-size`), so a thumbnail in a wide window still shows only the icon. Its icon steps `--icon-size` through `m`, `l`, `xl` and `2xl` at box widths of 160, 320 and 640px; the queries read 128, 288 and 608px because they measure inside the `--space-l` padding. It has no `overflow: hidden`, so enlarged text grows the box instead of being cut off. It needs a parent with a width: `container-type: inline-size` gives it none of its own, so inside a shrink-to-fit parent (`inline-block`, `fit-content`, an auto-width table cell) it shrinks to its padding. Every design-system image is a block in a sized parent, so this only bites custom markup.
 
 The five aspect-ratio combo classes that used to set these ratios were removed on 2026-09-23; `data-ratio` replaces them.
 
@@ -11387,7 +11751,7 @@ The number input wraps a native `<input type="number">` with decrement and incre
 | Size | `--number-input-height` | `--number-input-padding-y` | `--field-font` |
 |---|---|---|---|
 | `small` | `--field-height-s` (36px) | `0` | `--font-xs` |
-| default | `auto` (48px at the body size) | `--space-m` | `--body-size` |
+| default | `auto` (48px at the body size) | `--space-m` | `--body-m-size` |
 
 ---
 
@@ -11449,7 +11813,7 @@ This section documents how the component is built. For usage, see the sections a
 | `--number-input-radius` | `var(--field-radius)` | The box's corner, the field's |
 | `--number-input-height` | `auto` | The box's height; small re-points it to `--field-height-s` and the stretched input fills it |
 | `--number-input-padding-y` | `var(--space-m)` | The input's block padding; small is `0` |
-| `--field-font` | `var(--body-size)` | The value's type size, read through the base input rule; small is `--font-xs` |
+| `--field-font` | `var(--body-m-size)` | The value's type size, read through the base input rule; small is `--font-xs` |
 | `--input-border`, `--input-background`, `--input-focus` | the form's | Border, surface and focus ring, shared with every text control |
 
 ### Selectors
@@ -11674,7 +12038,7 @@ This section documents how the component is built. For usage, see the sections a
 | `--page-header-min-height-small` | `clamp(12rem, 24vh, 18rem)` | `data-size="small"` |
 | `--page-header-min-height-medium` | `clamp(18rem, 40vh, 28rem)` | `data-size="medium"` |
 | `--page-header-min-height-large` | `clamp(24rem, 60vh, 40rem)` | `data-size="large"` |
-| `--page-header-scrim` | `rgba(0, 0, 0, 0.45)` | The wash over the media; `transparent` to drop it |
+| `--page-header-scrim` | `var(--black-alpha-45)` | The wash over the media; `transparent` to drop it |
 | `--page-header-color-on-media` | `var(--off-white)` | Text color once media is present |
 | `--page-header-background-on-media` | `var(--off-black)` | Ground behind the picture while it loads |
 | `--page-header-subtitle-max-width` | `var(--max-width-s)` | Reading measure for the subtitle |
@@ -13504,7 +13868,7 @@ The `.table` class provides the default minimalistic style:
 | --- | --- |
 | Border collapse | `collapse` |
 | Width | `fit-content` (max 100%) |
-| Font size | `var(--body-size)` |
+| Font size | `var(--body-m-size)` |
 | Font variant | `tabular-nums` |
 | Header background | Transparent |
 | Header border | `var(--border-s) solid var(--border-secondary)` |
@@ -13621,7 +13985,7 @@ This section documents how the component is built. For usage, see the sections a
 |---|---|
 | Border collapse | `collapse` |
 | Width | `fit-content` (max `100%`) |
-| Font size | `var(--body-size)` |
+| Font size | `var(--body-m-size)` |
 | Cell padding | `var(--space-m) var(--space-l)` |
 | Header weight | `var(--font-weight-bold)` |
 | Header min width | `130px` |
@@ -14272,7 +14636,7 @@ The wrapper is a `<span>`. Most icons sit inside a `<button>`, a `<label>` or a 
 
 | Property | Value | Purpose |
 |---|---|---|
-| `width` | `var(--icon-size)` → `1.3rem` | Icon size; a component re-points the token |
+| `width` | `var(--icon-size)` → `var(--icon-size-s)` (20px) | Icon size; a component re-points the token |
 | `height` | `var(--icon-size)` | Matches width for square |
 | `display` | `flex` | Enables centering |
 | `justify-content` | `center` | Horizontal centering |
@@ -14294,7 +14658,7 @@ A component that needs an icon larger or smaller than the text around it sets `-
 
 Steps sit 4 to 8px apart and are named like the spacing tokens.
 
-**The trim.** `.svg-icn` takes `margin: var(--icon-trim)`, `-0.175em` by default: an optical pull that tucks an icon into the words beside it, so a nav link, a button or a callout keeps its rhythm. An icon that stands alone (a tile, an empty state, a thumbnail, a fallback inside an avatar) sets `--icon-trim: 0`, never its own `margin`. The default icon size (`1.3rem`, set on `:root`) sits between `s` and `m` and is not a step yet.
+**The trim.** `.svg-icn` takes `margin: var(--icon-trim)`, `-0.175em` by default: an optical pull that tucks an icon into the words beside it, so a nav link, a button or a callout keeps its rhythm. An icon that stands alone (a tile, an empty state, a thumbnail, a fallback inside an avatar) sets `--icon-trim: 0`, never its own `margin`. The default icon size, set on `:root`, is the `s` step: `--icon-size` reads `--icon-size-s` (20px).
 
 ```css
 .empty-state .svg-icn { --icon-size: var(--icon-size-xl); }
@@ -14333,7 +14697,7 @@ Logos follow the same data-attribute pattern as icons, using `data-logo` instead
 | **Wrapper class** | `.svg-icn` | `.svg-logo` |
 | **Data attribute** | `data-icon="name"` | `data-logo="name"` |
 | **Aspect ratio** | Fixed 1:1 via CSS | Preserved via inline `` |
-| **Size** | Fixed (1.3rem default) | Responsive (width set by context) |
+| **Size** | Fixed (20px default) | Responsive (width set by context) |
 
 ### CSS targeting
 
@@ -14430,8 +14794,8 @@ Package consumers control which icons they ship via `icons.manifest.json` at the
 
 ### When to Subset
 
-Most sites reference 15 to 45 of the 249 icons in the registry. The sprite carries
-293 symbols: the extra 44 are deprecated names kept resolving for consumers
+Most sites reference 15 to 45 of the 251 icons in the registry. The sprite carries
+295 symbols: the extra 44 are deprecated names kept resolving for consumers
 (`icons.aliases.json`) and deliberately hidden from the registry. The master sprite (every icon, unfiltered) is roughly 165KB; a subset sprite trims that to what the site uses.
 
 | Situation | What to do |
@@ -14630,7 +14994,7 @@ Name the drawing, not the job. An edit button uses `pencil`, a measure button `r
 
 The full brand icon set, grouped by job. The `data-icon` value is the name to use with the wrapper, the shorthand and the sprite. These tables are where the set is named and grouped: the Icon Library takes its categories from them, and the build warns when an icon in `assets/images/svg-icons/` has no row here.
 
-`3d`, `accessibility`, `accessibility-circled`, `ad-inline`, `ad-left`, `ad-right`, `ad-top`, `add`, `add-circled`, `add-squared`, `align-bottom`, `align-center`, `align-center-edge`, `align-left`, `align-left-edge`, `align-middle`, `align-right`, `align-right-edge`, `align-top`, `anchor-point`, `animation`, `ar`, `archive`, `arrow-corner-up-right`, `arrow-down`, `arrow-down-circled`, `arrow-down-from-line`, `arrow-down-left`, `arrow-down-long`, `arrow-down-right`, `arrow-down-to-line`, `arrow-left`, `arrow-left-circled`, `arrow-left-long`, `arrow-left-to-line`, `arrow-right`, `arrow-right-circled`, `arrow-right-long`, `arrow-right-to-line`, `arrow-turn-down-left`, `arrow-turn-down-right`, `arrow-turn-up-left`, `arrow-turn-up-right`, `arrow-up`, `arrow-up-circled`, `arrow-up-from-line`, `arrow-up-left`, `arrow-up-long`, `arrow-up-right`, `arrow-up-right-circled`, `arrow-up-to-line`, `aspect-ratio`, `back-arrow`, `bell`, `bleed`, `blocks`, `bold`, `bolt`, `book`, `book-cover`, `book-open`, `book-text`, `bookmark`, `border-width`, `browser`, `browser-stack`, `bulb`, `bullseye`, `calendar`, `cart`, `chart`, `chat`, `chat-bubble`, `chat-round`, `chat-sparkle`, `check`, `check-circled`, `check-filled-circled`, `check-squared`, `checklist`, `chess-knight`, `chess-pawn`, `chevron-down`, `chevron-down-circled`, `chevron-down-large`, `chevron-left`, `chevron-left-circled`, `chevron-left-large`, `chevron-right`, `chevron-right-circled`, `chevron-right-large`, `chevron-up`, `chevron-up-circled`, `chevron-up-large`, `chevrons-down`, `chevrons-left`, `chevrons-left-right`, `chevrons-right`, `chevrons-up`, `chevrons-up-down`, `circle`, `circle-dashed`, `clock`, `close`, `close-circled`, `close-full`, `close-large`, `close-squared`, `code`, `cog`, `columns`, `compass`, `component`, `contrast`, `contrast-reverse`, `copy`, `corner-radius`, `credit-card`, `crop`, `crosshair`, `cursor`, `cursor-arrow`, `cursor-click`, `cursor-pointer`, `cursor-ripple`, `design`, `desktop`, `direction-circled`, `distribute-horizontal`, `distribute-vertical`, `download`, `drag`, `droplet`, `easel`, `ellipsis`, `ellipsis-circled`, `ellipsis-large`, `ellipsis-large-vertical`, `ellipsis-vertical`, `exclamation-circled`, `exclude`, `external-link`, `eye`, `eye-off`, `facebook`, `fast-forward`, `file`, `file-audio`, `file-css`, `file-doc`, `file-font`, `file-html`, `file-image`, `file-json`, `file-md`, `file-pdf`, `file-svg`, `file-txt`, `file-video`, `filter`, `flag`, `flame`, `flip-horizontal`, `flip-vertical`, `folder`, `folder-open`, `folder-zip`, `font-size`, `full-screen`, `game`, `gamepad`, `github`, `globe`, `grid`, `group`, `headphones`, `heart`, `height`, `hexagon`, `home`, `image-frame`, `info-circled`, `instagram`, `intersect`, `italic`, `key`, `keyboard`, `laptop`, `layer-add`, `layer-back`, `layer-front`, `layers-merge`, `line`, `line-dashed`, `link`, `linkedin`, `list`, `list-123`, `list-abc`, `lock`, `login`, `logout`, `loop`, `loop-reverse`, `mail`, `map`, `mask`, `menu`, `mic`, `mic-off`, `minus`, `minus-circled`, `minus-squared`, `mobile`, `mobile-video`, `moon`, `motion`, `music-note`, `news`, `numbers`, `opacity`, `open-full`, `padding`, `padding-horizontal`, `padding-vertical`, `page`, `page-check`, `paint-bucket`, `paintbrush`, `partner`, `pause`, `pause-circled`, `pencil`, `pencil-draw`, `percent`, `photo`, `photos`, `pie-10-circled`, `pie-100-circled`, `pie-25-circled`, `pie-50-circled`, `pie-75-circled`, `pin`, `play`, `play-circled`, `play-filled`, `power`, `present`, `qr-code`, `qr-code-scan`, `question-circled`, `record`, `reddit`, `refresh`, `repost`, `return-arrow`, `return-key`, `rewind`, `rotate`, `rows`, `ruler`, `search`, `search-large`, `search-scan`, `section`, `selection`, `send`, `shapes`, `share`, `shield`, `shopping-bag`, `shopping-bag-check`, `sidebar-left-close`, `sidebar-left-open`, `sidebar-right-close`, `sidebar-right-open`, `skip-back-10`, `skip-back-15`, `skip-back-5`, `skip-forward-10`, `skip-forward-15`, `skip-forward-5`, `skip-next`, `skip-previous`, `sliders`, `sliders-vertical`, `smile`, `sound`, `sound-low`, `sound-off`, `sound-on`, `sparkle`, `sparkle-large`, `spotify`, `square`, `square-dashed`, `square-filled`, `square-half`, `square-rounded-dashed`, `squeeze-vertical`, `stack`, `stacked`, `star`, `sticky-bottom`, `sticky-top`, `stop`, `stop-circled`, `substack`, `subtract`, `sun`, `sun-2`, `sun-moon`, `swap`, `swords`, `t-shirt`, `tablet`, `tag`, `tag-rotated`, `tap`, `tap-ripple`, `terminal`, `text`, `text-cursor`, `thumbs-down`, `thumbs-up`, `tiktok`, `toggle-off`, `toggle-on`, `trash`, `trending-up`, `triangle`, `underline`, `ungroup`, `union`, `unlock`, `upload`, `user`, `user-add`, `user-circled`, `users`, `users-three`, `video`, `warning`, `width`, `x`, `youtube`, `zoom-in`, `zoom-out`
+`3d`, `accessibility`, `accessibility-circled`, `ad-inline`, `ad-left`, `ad-right`, `ad-top`, `add`, `add-circled`, `add-squared`, `align-bottom`, `align-center`, `align-center-edge`, `align-left`, `align-left-edge`, `align-middle`, `align-right`, `align-right-edge`, `align-top`, `anchor-point`, `animation`, `ar`, `archive`, `arrow-corner-up-right`, `arrow-down`, `arrow-down-circled`, `arrow-down-from-line`, `arrow-down-left`, `arrow-down-long`, `arrow-down-right`, `arrow-down-to-line`, `arrow-left`, `arrow-left-circled`, `arrow-left-long`, `arrow-left-to-line`, `arrow-right`, `arrow-right-circled`, `arrow-right-long`, `arrow-right-to-line`, `arrow-turn-down-left`, `arrow-turn-down-right`, `arrow-turn-up-left`, `arrow-turn-up-right`, `arrow-up`, `arrow-up-circled`, `arrow-up-from-line`, `arrow-up-left`, `arrow-up-long`, `arrow-up-right`, `arrow-up-right-circled`, `arrow-up-to-line`, `aspect-ratio`, `back-arrow`, `bell`, `bleed`, `blocks`, `bold`, `bolt`, `book`, `book-cover`, `book-open`, `book-text`, `bookmark`, `border-width`, `browser`, `browser-stack`, `bulb`, `bullseye`, `calendar`, `cart`, `chart`, `chat`, `chat-bubble`, `chat-round`, `chat-sparkle`, `check`, `check-circled`, `check-filled-circled`, `check-squared`, `checklist`, `chess-knight`, `chess-pawn`, `chevron-down`, `chevron-down-circled`, `chevron-down-large`, `chevron-left`, `chevron-left-circled`, `chevron-left-large`, `chevron-right`, `chevron-right-circled`, `chevron-right-large`, `chevron-up`, `chevron-up-circled`, `chevron-up-large`, `chevrons-down`, `chevrons-left`, `chevrons-left-right`, `chevrons-right`, `chevrons-up`, `chevrons-up-down`, `circle`, `circle-dashed`, `clock`, `close`, `close-circled`, `close-filled-circled`, `close-full`, `close-large`, `close-squared`, `code`, `cog`, `columns`, `compass`, `component`, `contrast`, `contrast-reverse`, `copy`, `corner-radius`, `credit-card`, `crop`, `crosshair`, `cursor`, `cursor-arrow`, `cursor-click`, `cursor-path`, `cursor-pointer`, `cursor-ripple`, `design`, `desktop`, `direction-circled`, `distribute-horizontal`, `distribute-vertical`, `download`, `drag`, `droplet`, `easel`, `ellipsis`, `ellipsis-circled`, `ellipsis-large`, `ellipsis-large-vertical`, `ellipsis-vertical`, `exclamation-circled`, `exclamation-hexagoned`, `exclude`, `external-link`, `eye`, `eye-off`, `facebook`, `fast-forward`, `file`, `file-audio`, `file-css`, `file-doc`, `file-doc-dollar`, `file-doc-pound`, `file-font`, `file-html`, `file-image`, `file-json`, `file-md`, `file-pdf`, `file-svg`, `file-txt`, `file-video`, `file-x`, `filter`, `flag`, `flame`, `flip-horizontal`, `flip-vertical`, `folder`, `folder-open`, `folder-zip`, `font-size`, `full-screen`, `game`, `gamepad`, `github`, `globe`, `grid`, `group`, `headphones`, `heart`, `height`, `hexagon`, `home`, `image-frame`, `info-circled`, `instagram`, `intersect`, `italic`, `key`, `keyboard`, `laptop`, `layer-add`, `layer-back`, `layer-front`, `layers-merge`, `line`, `line-dashed`, `link`, `linkedin`, `list`, `list-123`, `list-abc`, `lock`, `login`, `logout`, `loop`, `loop-reverse`, `mail`, `map`, `mask`, `menu`, `mic`, `mic-off`, `minus`, `minus-circled`, `minus-squared`, `mobile`, `mobile-video`, `moon`, `moon-sun`, `motion`, `music-note`, `news`, `numbers`, `opacity`, `open-full`, `padding`, `padding-horizontal`, `padding-vertical`, `page`, `page-check`, `paint-bucket`, `paintbrush`, `partner`, `pause`, `pause-circled`, `pause-filled`, `pencil`, `pencil-draw`, `percent`, `photo`, `photo-caption`, `photo-x`, `photos`, `pie-10-circled`, `pie-100-circled`, `pie-25-circled`, `pie-50-circled`, `pie-75-circled`, `pin`, `play`, `play-circled`, `play-filled`, `power`, `present`, `qr-code`, `qr-code-scan`, `question-circled`, `record`, `reddit`, `refresh`, `repeat-one`, `repost`, `return-arrow`, `return-key`, `rewind`, `rotate`, `rows`, `ruler`, `search`, `search-large`, `search-scan`, `section`, `selection`, `send`, `shapes`, `share`, `shield`, `shopping-bag`, `shopping-bag-check`, `sidebar-left-close`, `sidebar-left-open`, `sidebar-right-close`, `sidebar-right-open`, `skip-back-10`, `skip-back-15`, `skip-back-5`, `skip-forward-10`, `skip-forward-15`, `skip-forward-5`, `skip-next`, `skip-previous`, `sliders`, `sliders-vertical`, `smile`, `sound`, `sound-low`, `sound-off`, `sound-on`, `sparkle`, `sparkle-large`, `spotify`, `square`, `square-dashed`, `square-filled`, `square-half`, `square-rounded-dashed`, `squeeze-vertical`, `stack`, `stacked`, `star`, `sticky-bottom`, `sticky-top`, `stop`, `stop-circled`, `substack`, `subtract`, `sun`, `sun-2`, `sun-moon`, `swap`, `swords`, `t-shirt`, `tablet`, `tag`, `tag-rotated`, `tap`, `tap-ripple`, `terminal`, `text`, `text-cursor`, `thumbs-down`, `thumbs-up`, `tiktok`, `toggle-off`, `toggle-on`, `trash`, `trending-up`, `triangle`, `underline`, `ungroup`, `union`, `unlock`, `upload`, `user`, `user-add`, `user-circled`, `users`, `users-three`, `video`, `warning`, `width`, `x`, `youtube`, `zoom-in`, `zoom-out`
 
 ---
 

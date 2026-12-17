@@ -17,7 +17,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.0';
+  var VERSION = '1.7.0';
+  var LOAD_TIMEOUT_MS = 15000;
   var API = '/api/people/';
 
   // The site's roles (window.bdRoles, from brand.json access.roles via nav.js),
@@ -49,6 +50,7 @@
     forbidden: 'This page is for admins.',
     readOnly: 'Only an owner edits this row',
     offline: 'No connection. Try again.',
+    slow: 'The list took too long to answer. Reload the page to try again.',
     failed: 'Something went wrong on our side. Try again.',
     saved: 'Saved. The change takes effect within five minutes.',
     savedSignedOut: 'Saved. They are signed out and sign in again with the new role.',
@@ -174,8 +176,9 @@
     else console.log('people.js: ' + message);
   }
 
-  function request(path, body) {
+  function request(path, body, signal) {
     var options = { credentials: 'same-origin', headers: {} };
+    if (signal) options.signal = signal;
     if (body) {
       options.method = 'POST';
       options.headers['Content-Type'] = 'application/json';
@@ -287,7 +290,7 @@
         el('span', { class: 'avatar', 'aria-hidden': 'true', text: initials(person.name, person.email) }),
         el('div', { class: 'people-person-text' }, [
           person.name ? el('span', { class: 'people-person-name', text: person.name }) : null,
-          el('span', { class: person.name ? 'people-person-email text-size-s text-secondary' : 'people-person-name', text: person.email }),
+          el('span', { class: person.name ? 'people-person-email body-s text-secondary' : 'people-person-name', text: person.email }),
           badges.length ? el('span', { class: 'people-badges' }, badges) : null
         ])
       ]);
@@ -297,7 +300,7 @@
       // An admin sees an owner's row read-only (levels-groups-plan.md D24):
       // no Edit, so no dialog whose every save would be refused.
       var action = person.editable === false
-        ? el('span', { class: 'text-size-s text-secondary', text: COPY.readOnly })
+        ? el('span', { class: 'body-s text-secondary', text: COPY.readOnly })
         : el('button', { type: 'button', class: 'button', 'data-variant': 'outline', 'data-size': 'small', 'data-edit': person.email, 'aria-label': 'Edit ' + person.email, text: 'Edit' });
       var row = el('tr', null, [
         el('td', null, [personCell]),
@@ -342,7 +345,7 @@
             mark,
             el('div', { class: 'people-person-text' }, [
               el('span', { class: 'people-person-name', text: group.name }),
-              group.note ? el('span', { class: 'text-size-s text-secondary', text: group.note }) : null,
+              group.note ? el('span', { class: 'body-s text-secondary', text: group.note }) : null,
               el('span', { class: 'people-badges' }, [internal ? badge('Internal', 'info') : badge('External')])
             ])
           ])
@@ -477,6 +480,13 @@
     }
   }
 
+  // The skeleton rows written in the page hold each list's shape until the
+  // first load answers (tools.css, Skeleton rows). Render replaces them on
+  // success; this clears them on a failure, so no pulse outlives the wait.
+  function dropSkeletonRows(root) {
+    root.querySelectorAll('.skeleton-row').forEach(function dropRow(row) { row.remove(); });
+  }
+
   function load() {
     var loadError = byId('people-load-error');
     var status = byId('people-status');
@@ -484,11 +494,24 @@
     loadError.textContent = '';
     setListsBusy(true);
     if (first && status) status.textContent = COPY.loading;
+    var root = state.root;
+    // A list load that never answers gives up, so the skeleton and the busy
+    // state end (activity.js and fleet.js do the same)
+    var timer = null;
+    var signal = null;
+    if (typeof AbortController === 'function') {
+      var controller = new AbortController();
+      signal = controller.signal;
+      timer = setTimeout(function abortLoad() { controller.abort(); }, LOAD_TIMEOUT_MS);
+    }
     var settle = function () {
+      clearTimeout(timer);
       setListsBusy(false);
       if (status) status.textContent = '';
+      // The page's skeleton rows go on the first answer, error or not
+      dropSkeletonRows(root);
     };
-    return request('')
+    return request('', null, signal)
       .then(function (result) {
         settle();
         if (!result.ok || !result.data) {
@@ -499,9 +522,9 @@
         offerOwner(!!(state.data.viewer && state.data.viewer.owner));
         render();
       })
-      .catch(function () {
+      .catch(function (err) {
         settle();
-        loadError.textContent = COPY.offline;
+        loadError.textContent = err && err.name === 'AbortError' ? COPY.slow : COPY.offline;
       });
   }
 

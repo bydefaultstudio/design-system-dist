@@ -1,6 +1,6 @@
 {
   "name": "@bydefaultstudio/design-system",
-  "version": "8.8.0",
+  "version": "9.0.0",
   "description": "By Default design system framework CSS. Neutral engine defaults, brand applied per project via theme.css overrides.",
   "style": "dist/design-system.css",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -9,6 +9,7 @@
     "bd-sync": "dist/tools/sync-consumer.js",
     "bd-migrations": "dist/tools/copy-migrations.js",
     "bd-brand": "dist/tools/brand-upgrade.js",
+    "bd-migrate-type": "dist/tools/migrate-type.js",
     "bd-search": "dist/tools/build-search.js",
     "bd-verify-router": "dist/tools/verify-router.js"
   },

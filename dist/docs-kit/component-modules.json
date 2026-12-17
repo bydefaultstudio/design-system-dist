@@ -5,6 +5,7 @@
     "bar.js",
     "bd-animate.js",
     "bd-audio.js",
+    "bd-carousel.js",
     "bd-cursor.js",
     "bd-intro.js",
     "bd-video.js",
@@ -17,6 +18,7 @@
     "dropdown.js",
     "field.js",
     "layer-stack.js",
+    "missing-image.js",
     "number-input.js",
     "password-toggle.js",
     "rating.js",
@@ -30,10 +32,11 @@
     "bar.js", "dropdown.js", "breadcrumb.js", "copy-button.js", "swatch.js", "docs-copy-chrome.js",
     "number-input.js", "toast.js", "dialog.js", "accordion.js", "tabs.js", "rating.js",
     "cell-input.js", "chip.js", "scroller.js", "date-picker.js", "password-toggle.js", "field.js",
-    "logo-spec.js", "slider.js", "search.js", "home-greeting.js"
+    "logo-spec.js", "slider.js", "search.js", "home-greeting.js", "missing-image.js"
   ],
   "componentCss": [
     "bd-animate.css",
+    "bd-carousel.css",
     "bd-cursor.css",
     "bd-intro.css",
     "bd-video.css"
@@ -55,6 +58,7 @@
   },
   "moduleAliases": {
     "drawer": "dialog.js",
+    "image": "missing-image.js",
     "login": "password-toggle.js"
   },
   "reactAdapters": {

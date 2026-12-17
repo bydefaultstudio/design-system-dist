@@ -115,18 +115,18 @@
    WCAG's own line for large text. */
 [data-tool="color-pairing"] .tool-cell-title {
   max-width: 16ch;
-  font-size: var(--title-size);
-  font-weight: var(--title-weight);
-  line-height: var(--title-leading);
-  letter-spacing: var(--title-tracking);
+  font-size: var(--display-m-size);
+  font-weight: var(--display-m-weight);
+  line-height: var(--display-m-leading);
+  letter-spacing: var(--display-m-tracking);
 }
 
 /* Normal text: the body size. */
 [data-tool="color-pairing"] .tool-cell-body {
   max-width: 36ch;
-  font-size: var(--body-size);
-  font-weight: var(--body-weight);
-  line-height: var(--body-leading);
+  font-size: var(--body-m-size);
+  font-weight: var(--body-m-weight);
+  line-height: var(--body-m-leading);
 }
 
 /* The default filled button in the cell's pair: its ink as the fill, its
@@ -183,14 +183,14 @@
 
 /* A narrower preview: tighter cells, and the large specimens come down,
    capped with min() so the title never rises above its own token's step
-   (--title-size is already 24px on a phone). Both stay large text. */
+   (--display-m-size is already 24px on a phone). Both stay large text. */
 @container tool-specimen (inline-size < 48rem) {
   [data-tool="color-pairing"] .tool-cell {
     padding: var(--space-xl);
   }
 
   [data-tool="color-pairing"] .tool-cell-title {
-    font-size: min(var(--title-size), var(--font-4xl));
+    font-size: min(var(--display-m-size), var(--font-4xl));
   }
 
   [data-tool="color-pairing"] .tool-glyph {

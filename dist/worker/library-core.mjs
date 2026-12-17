@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 /**
  * library-core.mjs — the pure half of the Asset Library route: path parsing,
  * Range arithmetic and the download headers. No Workers APIs and no I/O, so

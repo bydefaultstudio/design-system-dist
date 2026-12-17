@@ -18,33 +18,107 @@ colors:
   status-warning: '#78350F'
   status-danger: '#991B1B'
 typography:
-  headline:
+  display-xl:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: '3.5rem'
     fontWeight: 400
     lineHeight: 1
     letterSpacing: '-0.04em'
-  title:
+  display-l:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '3rem'
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: '-0.04em'
+  display-m:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: '2.5rem'
     fontWeight: 400
-    lineHeight: 1.2
+    lineHeight: 1.15
     letterSpacing: '-0.04em'
-  subline:
+  heading-h1:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '2.25rem'
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: '-0.03em'
+  heading-h2:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1.75rem'
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: '-0.03em'
+  heading-h3:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1.5rem'
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: '-0.03em'
+  heading-h4:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1.25rem'
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: '-0.03em'
+  heading-h5:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1.125rem'
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: '0em'
+  heading-h6:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1rem'
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: '0em'
+  body-2xl:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1.75rem'
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: '0em'
+  body-xl:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: '1.5rem'
     fontWeight: 300
-  label:
+    lineHeight: 1.2
+    letterSpacing: '0em'
+  body-l:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1.25rem'
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: '0em'
+  body-m:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '1rem'
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: '0em'
+  body-s:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '0.875rem'
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: '0em'
+  body-2xs:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: '0.75rem'
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: '0em'
+  eyebrow:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: '0.75rem'
     fontWeight: 500
     lineHeight: 1
     letterSpacing: '0.06em'
-  body:
+  label:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: '1rem'
-    fontWeight: 400
-    lineHeight: 1.6
+    fontWeight: 500
+    lineHeight: 1.2
     letterSpacing: '0em'
 spacing:
   none: 0
@@ -68,17 +142,24 @@ spacing:
   13xl: '7.5rem'
   14xl: '10rem'
 rounded:
+  none: '0px'
+  2xs: '2px'
   xs: '4px'
   s: '8px'
   m: '12px'
   l: '16px'
   xl: '24px'
+  2xl: '32px'
+  3xl: '40px'
+  4xl: '48px'
+  5xl: '56px'
+  6xl: '64px'
   full: '999px'
   control: '0px'
   surface: '0px'
   detail: '0px'
 ---
-<!-- @bydefaultstudio/design-system v8.8.0 -->
+<!-- @bydefaultstudio/design-system v9.0.0 -->
 
 # By Default Design System
 
@@ -105,14 +186,15 @@ The dark mode contract: light is the default, always. Dark mode is opt-in by set
 
 ## Typography
 
-Four type roles compose the primitives into building blocks. Each role carries its own size, weight, leading and tracking tokens, and consuming code reads the role, never the raw scale:
+Type has two layers. The `--font-*` scale is sizes with no meaning; the styles above it are the roles a page is written in, each carrying its own size, weight, leading and tracking tokens. Consuming code reads a style, never the raw scale. A style's code name is its Figma style path lower-cased and hyphen-joined: Display/XL is `--display-xl-*` and `.display-xl`.
 
-- **Headline** (`--headline-size`, `--headline-weight`, `--headline-leading`, `--headline-tracking`): the biggest thing on a page, one per page, the `h1`.
-- **Title** (`--title-size` and siblings): section heads and recurring in-page headings, the `h2`.
-- **Label** (`--label-size` and siblings): eyebrows, captions, meta rows. Small, weighted, letter-spaced.
-- **Body** (`--body-size` and siblings): running text.
+- **Display** (`--display-xl-*`, `--display-l-*`, `--display-m-*`; `.display-xl`, `.display-l`, `.display-m`): a page's opening moment, larger than any heading, applied by class on whichever element the outline needs.
+- **Heading** (`--heading-h1-*` to `--heading-h6-*`, in `--heading-family`): read by `h1` to `h6` with no class. The scale tops out at about twice body.
+- **Body** (`--body-2xl-*` down to `--body-2xs-*`; `.body-2xl`, `.body-xl`, `.body-l`, `.body-m`, `.body-s`, `.body-2xs`): running text and the sizes around it. `body` sets Body/M. A weight version is the class plus a weight utility.
+- **Eyebrow** (`--eyebrow-*`, `.eyebrow`): small capitals above a heading, and meta rows. Letter-spaced, uppercase.
+- **Label** (`--label-*`, `label` and `.label`): the name of a field or a group, and nothing else. Sentence case, no tracking.
 
-Sizes are stepped rem values, never viewport-relative, so browser zoom and user font-size preferences keep working (WCAG 1.4.4). The heading roles step down automatically at 1439px and 959px inside the engine; never write your own breakpoint typography. Body copy holds {typography.body.fontSize} at every width.
+Sizes are stepped rem values, never viewport-relative, so browser zoom and user font-size preferences keep working (WCAG 1.4.4). Display, H1 to H3, Body/2XL and Body/XL step down once, below 960px, inside the engine; there is no other breakpoint, and you never write your own breakpoint typography. Body copy holds {typography.body-m.fontSize} at every width.
 
 Font families are role slots, not faces: `--font-primary` carries the interface, `--font-secondary` the second voice (drop caps), `--font-editorial` the face blockquotes read (the secondary one unless a brand sets it apart), `--font-code` monospace contexts. The engine ships neutral system stacks in these slots; the brand's licensed faces arrive through `theme.css`. Reference the slots, never a family name. Two of the slots, `--font-placeholder` and `--font-scribble`, are for greeking a work-in-progress layout; the engine resolves them to the primary face, and a theme that wants the effect supplies a redaction face the same way it supplies any other. Greeked text is still read aloud by a screen reader.
 
@@ -156,7 +238,8 @@ The complete utility vocabulary, generated from the CSS. These are the only lega
 - **Padding**: `.padding-global`, `.padding-s`, `.padding-m`, `.padding-l`, `.padding-xl`, `.padding-2xl`, `.padding-3xl`, `.padding-section`
 - **Containers**: `.container-xs`, `.container-s`, `.container-m`, `.container-l`, `.container-xl`
 - **Max-widths**: `.max-width-xs`, `.max-width-s`, `.max-width-m`, `.max-width-l`, `.max-width-xl`, `.max-width-full`
-- **Text sizes**: `.text-size-xl`, `.text-size-xlarge`, `.text-size-l`, `.text-size-large`, `.text-size-m`, `.text-size-medium`, `.text-size-s`, `.text-size-small`, `.text-size-xs`, `.text-size-xsmall`
+- **Display styles**: `.display-xl`, `.display-l`, `.display-m`
+- **Body styles**: `.body-2xl`, `.body-xl`, `.body-l`, `.body-m`, `.body-s`, `.body-2xs`
 - **Borders**: `.border`, `.border-top`, `.border-bottom`, `.border-left`, `.border-right`, `.border-s`, `.border-m`, `.border-l`, `.border-solid`, `.border-dashed`, `.border-dotted`, `.border-primary`, `.border-secondary`, `.border-faded`
 
 Two token families sit beside the scale and are not distances:
@@ -173,7 +256,7 @@ Two token families sit beside the scale and are not distances:
 
 ## Shapes
 
-Corner radius is a five-step scale, `--radius-xs` ({rounded.xs}) through `--radius-xl` ({rounded.xl}), plus `--radius-full` ({rounded.full}) for a capsule or circle. Components never read a step: they read one of three roles, `--radius-control` ({rounded.control}) for things you operate, `--radius-surface` ({rounded.surface}) for things that contain, `--radius-detail` ({rounded.detail}) for small finishing corners — each the step multiplied by `--radius-scale`, so one value on `:root` squares or rounds every stylistic corner at once. The engine ships `--radius-scale: 0`, every stylistic corner square; a brand sets `1` on `:root` in its `theme.css` for the designed rounding. Geometric shapes (`--radius-full`, `50%`) never follow it. Never hardcode a radius.
+Corner radius is a scale from `--radius-none` ({rounded.none}) and `--radius-2xs` ({rounded.2xs}) through `--radius-6xl` ({rounded.6xl}), plus `--radius-full` ({rounded.full}) for a capsule or circle. Components never read a step: they read one of three roles, `--radius-control` ({rounded.control}) for things you operate, `--radius-surface` ({rounded.surface}) for things that contain, `--radius-detail` ({rounded.detail}) for small finishing corners — each the step multiplied by `--radius-scale`, so one value on `:root` squares or rounds every stylistic corner at once. The engine ships `--radius-scale: 0`, every stylistic corner square; a brand sets `1` on `:root` in its `theme.css` for the designed rounding. Geometric shapes (`--radius-full`, `50%`) never follow it. Never hardcode a radius.
 
 ## Components
 
@@ -208,7 +291,7 @@ Button variation accepts only these values, generated from the CSS; omitting an 
 
 The semantic motion token set:
 
-`--motion-page-open-duration`, `--motion-page-open-easing`, `--motion-page-close-duration`, `--motion-page-close-easing`, `--motion-page-swap-duration`, `--motion-page-swap-easing`, `--motion-page-fade-duration`, `--motion-page-fade-easing`, `--motion-page-reduced-duration`, `--motion-page-reduced-easing`, `--motion-page-content-offset`, `--motion-page-intro-duration`, `--motion-page-intro-easing`, `--motion-element-enter-duration`, `--motion-element-enter-easing`, `--motion-element-reveal-start`, `--motion-element-enter-distance`, `--motion-element-text-distance`, `--motion-element-scale-from`, `--motion-element-blur-from`, `--motion-element-exit-duration`, `--motion-element-exit-easing`, `--motion-element-fade-easing`, `--motion-element-stagger-duration`, `--motion-feedback-hover-duration`, `--motion-feedback-hover-easing`, `--motion-feedback-press-duration`, `--motion-feedback-press-easing`, `--motion-feedback-change-duration`, `--motion-feedback-change-easing`, `--motion-feedback-travel-duration`, `--motion-feedback-travel-easing`, `--motion-surface-toggle-duration`, `--motion-surface-toggle-easing`, `--motion-surface-open-duration`, `--motion-surface-open-easing`, `--motion-surface-close-duration`, `--motion-surface-close-easing`, `--motion-surface-reduced-duration`, `--motion-loading-delay`, `--motion-loading-pulse-duration`, `--motion-loading-spin-duration`, `--motion-loading-spin-easing`
+`--motion-page-open-duration`, `--motion-page-open-easing`, `--motion-page-close-duration`, `--motion-page-close-easing`, `--motion-page-swap-duration`, `--motion-page-swap-easing`, `--motion-page-fade-duration`, `--motion-page-fade-easing`, `--motion-page-reduced-duration`, `--motion-page-reduced-easing`, `--motion-page-content-offset`, `--motion-page-intro-duration`, `--motion-page-intro-easing`, `--motion-element-enter-duration`, `--motion-element-enter-easing`, `--motion-element-reveal-start`, `--motion-element-enter-distance`, `--motion-element-text-distance`, `--motion-element-scale-from`, `--motion-element-blur-from`, `--motion-element-sweep-colors`, `--motion-element-sweep-duration`, `--motion-element-sweep-color-duration`, `--motion-element-sweep-blur-from`, `--motion-element-exit-duration`, `--motion-element-exit-easing`, `--motion-element-fade-easing`, `--motion-element-stagger-duration`, `--motion-feedback-hover-duration`, `--motion-feedback-hover-easing`, `--motion-feedback-press-duration`, `--motion-feedback-press-easing`, `--motion-feedback-change-duration`, `--motion-feedback-change-easing`, `--motion-feedback-travel-duration`, `--motion-feedback-travel-easing`, `--motion-surface-toggle-duration`, `--motion-surface-toggle-easing`, `--motion-surface-open-duration`, `--motion-surface-open-easing`, `--motion-surface-close-duration`, `--motion-surface-close-easing`, `--motion-surface-reduced-duration`, `--motion-loading-delay`, `--motion-loading-pulse-duration`, `--motion-loading-spin-duration`, `--motion-loading-spin-easing`
 
 ## Do's and Don'ts
 

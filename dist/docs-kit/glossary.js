@@ -180,7 +180,7 @@ function publishedTopics(glossary) {
  * strip the moment it opens and the drawing lands in it with the article.
  * Not data-color: that would put the card itself in the colour scope.
  */
-function renderGlossaryList(glossary, entryHref, artHue = () => '') {
+function renderGlossaryList(glossary, entryHref, artHue = () => '', thumbnail = null) {
   const topicSlugs = new Set(publishedTopics(glossary).map(t => t.slug));
   const groups = new Map();
   for (const e of glossary.published) {
@@ -205,9 +205,22 @@ function renderGlossaryList(glossary, entryHref, artHue = () => '') {
       const topics = e.tags.filter(t => topicSlugs.has(t)).join(' ');
       const hue = artHue(e.slug);
       const art = hue ? ` data-glossary-art="${hue}"` : '';
-      out.push(`        <a class="card card--interactive glossary-card" id="term-${e.slug}" href="${entryHref(e.slug)}" data-glossary-term="${e.slug}" data-letter="${letter}" data-topics="${topics}"${art} data-barba-prevent>`);
-      out.push(`          <h4 class="book-contents-item-title">${escapeHtml(e.title)}</h4>`);
-      out.push(`          <p class="book-contents-item-description">${escapeHtml(e.short)}.</p>`);
+      const flush = thumbnail ? ' card--flush' : '';
+      out.push(`        <a class="card card--interactive${flush} glossary-card" id="term-${e.slug}" href="${entryHref(e.slug)}" data-glossary-term="${e.slug}" data-letter="${letter}" data-topics="${topics}"${art} data-barba-prevent>`);
+      const title = `<h4 class="book-contents-item-title">${escapeHtml(e.title)}</h4>`;
+      const short = `<p class="book-contents-item-description">${escapeHtml(e.short)}.</p>`;
+      if (thumbnail) {
+        // A flush card: the band first, edge to edge, then the text in its own
+        // padded body (docs-site.css, "Card thumbnails").
+        out.push(`          ${thumbnail(e.slug, e.title)}`);
+        out.push('          <div class="glossary-card-body">');
+        out.push(`            ${title}`);
+        out.push(`            ${short}`);
+        out.push('          </div>');
+      } else {
+        out.push(`          ${title}`);
+        out.push(`          ${short}`);
+      }
       out.push('        </a>');
     }
     out.push('      </div>');

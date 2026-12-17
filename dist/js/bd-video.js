@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 /**
  * Script Purpose: Configurable video player — play/pause, scrubber, mute, fullscreen, keyboard shortcuts, timed cues
  * Author: By Default
@@ -1305,9 +1305,8 @@ var arrivalInProgress = false;
 
 // Self-registered (engine parity C3): the kit router names no module. Stop
 // before a page leaves, start on the page that arrives. Registered when this
-// file loads, so it runs before any later module's bd:after-nav listener:
-// gallery.js binds its exclusivity and preload budget to the players this
-// builds, and loads after this file.
+// file loads, so it runs before any later module's bd:after-nav listener,
+// and a module that binds to the players this builds can load after it.
 document.addEventListener("bd:before-nav", function stopOnLeave() {
   cleanupBdVideo();
 });

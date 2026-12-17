@@ -113,6 +113,11 @@ module.exports = {
     strategies: ["self-registered"],
     note: "binds every .scroller once (dataset.scrollerBound) on DOMContentLoaded and bd:after-nav (scoped to the arriving container); its ResizeObservers for rows inside the leaving container are disconnected on bd:before-nav",
   },
+  "missing-image.js": {
+    strategies: ["delegated", "self-registered"],
+    init: "initMissingImage",
+    note: "error and load are heard by two document capture listeners behind window.__missingImageInit, so an image added later is covered with nothing to re-bind; initMissingImage checks the arriving container's images once on bd:after-nav for ones that failed before the listener existed. Idempotent per image (data-missing-image); the box it inserts lives beside the image and leaves with the container",
+  },
   "chip.js": {
     strategies: ["self-registered"],
     note: "per-group dataset.chipBound guard; only binds .chip-group[data-clearable], selection itself is native radios and needs no script",
@@ -282,9 +287,13 @@ module.exports = {
     strategies: ["delegated"],
     note: "every listener is on document/window (mousemove, mousedown/up, scroll, bd-cursor:refresh, bd:before-nav) and the overlay lives in body-end chrome outside the swapped container, so a swap cannot orphan it; initBdCursor is idempotent behind window.__bdCursorInited and resets its own state on bd:before-nav",
   },
+  "bd-carousel.js": {
+    strategies: ["self-registered"],
+    note: "starts itself on bd:after-nav (initBdCarousel on the arriving container), idempotent per carousel (data-bd-carousel-bound); every listener is on an element inside the carousel, so a swapped-out container takes them with it and there is nothing to release",
+  },
   "bd-video.js": {
     strategies: ["self-registered"],
-    note: "starts itself on bd:after-nav (initBdVideo on the arriving container) and stops on bd:before-nav (cleanupBdVideo), registered when the file loads so it runs before gallery.js's bd:after-nav listener, which binds to the players it builds. A deferred autoplay built during the event plays at once. Idempotent per player (data-bd-init)",
+    note: "starts itself on bd:after-nav (initBdVideo on the arriving container) and stops on bd:before-nav (cleanupBdVideo), registered when the file loads so it runs before any later module's bd:after-nav listener. A deferred autoplay built during the event plays at once. Idempotent per player (data-bd-init)",
   },
   "gsap.min.js": {
     strategies: ["none"],

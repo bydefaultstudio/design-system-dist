@@ -162,6 +162,28 @@
   }
 }
 
+/* -- Skeleton rows --
+   A list's first load shows three skeleton rows (design-system.css,
+   Skeleton) in its tbody, written in the page so they stand before the
+   script runs and the table never jumps. The rows already say "loading",
+   so the ring stays off a list that holds them; a reload after a change has
+   real rows and gets the ring. The script clears them on the first answer,
+   data or error alike. aria-hidden: the status region speaks. */
+[data-tool] [data-loading]:has(.skeleton-row)::after {
+  content: none;
+}
+
+[data-tool] .skeleton-row {
+  pointer-events: none;
+}
+
+[data-tool] .skeleton-row .skeleton-line {
+  display: block;
+  height: 1em;
+  height: 1lh;
+  width: 60%;
+}
+
 [data-tool] [data-loading] > :is(img, iframe) {
   opacity: 0.4;
   transition: opacity var(--motion-feedback-change-duration) var(--motion-feedback-change-easing) var(--motion-loading-delay);
@@ -449,10 +471,10 @@
   margin: 0;
   color: var(--tool-preview-ink);
   font-family: inherit;
-  font-size: var(--label-size);
-  font-weight: var(--label-weight);
-  line-height: var(--label-leading);
-  letter-spacing: var(--label-tracking);
+  font-size: var(--eyebrow-size);
+  font-weight: var(--eyebrow-weight);
+  line-height: var(--eyebrow-leading);
+  letter-spacing: var(--eyebrow-tracking);
   text-transform: uppercase;
 }
 
@@ -935,7 +957,7 @@
   flex-direction: column;
   margin: 0;
   font-size: var(--font-xs);
-  line-height: var(--body-leading);
+  line-height: var(--body-m-leading);
 }
 
 .tool-meta > div:not([hidden]) {

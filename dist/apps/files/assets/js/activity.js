@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var API = '/api/activity';
   var LOAD_TIMEOUT_MS = 15000;
 
@@ -88,7 +88,7 @@
     if (!name) return document.createTextNode(email);
     return el('div', { class: 'block gap-none' }, [
       el('span', { text: name }),
-      el('span', { class: 'text-size-s text-secondary', text: email })
+      el('span', { class: 'body-s text-secondary', text: email })
     ]);
   }
 
@@ -204,7 +204,13 @@
       options.signal = controller.signal;
       timer = setTimeout(function abortLoad() { controller.abort(); }, LOAD_TIMEOUT_MS);
     }
-    var settled = function () { clearTimeout(timer); };
+    // The skeleton rows written in the page go on the current load's answer,
+    // error or not, so no pulse outlives the wait (tools.css, Skeleton rows).
+    // A superseded load leaves them for the load that replaced it.
+    var settled = function () {
+      clearTimeout(timer);
+      if (current()) root.querySelectorAll('.skeleton-row').forEach(function dropRow(row) { row.remove(); });
+    };
 
     fetch(API + (query ? '?' + query : ''), options)
       .then(function (response) {

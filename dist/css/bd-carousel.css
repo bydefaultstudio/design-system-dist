@@ -1,0 +1,130 @@
+/* @bydefaultstudio/design-system v9.0.0 */
+/* ============================================================
+   BD Carousel — component-scoped CSS
+   ============================================================
+   Portable, like bd-video.css: tokens are scoped under .bd-carousel as
+   --bd-carousel-* with a design-system fallback chain, so the file works
+   inside the system (tokens flow through) and outside it (the fallbacks
+   apply). Every class is namespaced (.bd-carousel-*).
+
+   The track works with no script: a scroll-snap row that swipes by touch,
+   trackpad and keyboard. bd-carousel.js adds the buttons, the count, arrow
+   keys and focus-into-view (spec/bd-carousel.md).
+
+   Structure:
+     .bd-carousel            root: role="region", aria-roledescription
+     .bd-carousel-track      the scroll-snap row
+     .bd-carousel-slide      one slide (any direct child of the track)
+     .bd-carousel-controls   a row for the buttons and the count
+     .bd-carousel-count      "4 / 8", a polite live region
+
+   Settings, named after Splide's as Book Shelf's are:
+     --bd-carousel-per-view  slides in view; a fraction lets the next peek
+     --bd-carousel-gap       the gap between slides
+     data-snap               "start" (default), "center" or "none"
+   ============================================================ */
+
+/* ------ BD CAROUSEL ------ */
+
+.bd-carousel {
+  --bd-carousel-per-view: 1;
+  --bd-carousel-gap: var(--space-l, 24px);
+  --bd-carousel-controls-gap: var(--space-s, 8px);
+  --bd-carousel-section-gap: var(--space-m, 16px);
+  /* Room inside the track's clip edge for a focused slide's ring, given back
+     with a negative margin so the row sits where it would without it. */
+  --bd-carousel-focus-room: var(--focus-reach, 5px);
+  --bd-carousel-disabled-opacity: var(--opacity-disabled, 0.4);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--bd-carousel-section-gap);
+  min-width: 0;
+}
+
+.bd-carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--bd-carousel-per-view) - 1) * var(--bd-carousel-gap)) / var(--bd-carousel-per-view));
+  gap: var(--bd-carousel-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: var(--bd-carousel-focus-room);
+  margin: calc(var(--bd-carousel-focus-room) * -1);
+  scroll-padding-inline: var(--bd-carousel-focus-room);
+}
+
+.bd-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.bd-carousel-track > *,
+.bd-carousel-slide {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.bd-carousel[data-snap="center"] .bd-carousel-track > * {
+  scroll-snap-align: center;
+}
+
+.bd-carousel[data-snap="none"] .bd-carousel-track {
+  scroll-snap-type: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A mouse can drag the row (data-bd-carousel-drag); snap waits until it lets go. */
+.bd-carousel[data-bd-carousel-drag] .bd-carousel-track {
+  cursor: grab;
+}
+
+.bd-carousel-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.bd-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bd-carousel-controls-gap);
+}
+
+/* The count never changes width as it counts, so the buttons beside it stay
+   still: tabular figures, and a minimum width for "88 / 88". */
+.bd-carousel-count {
+  font-variant-numeric: tabular-nums;
+  min-width: 7ch;
+  text-align: center;
+}
+
+/* A button at the end of the row stays focusable (aria-disabled, not
+   disabled), so a keyboard reader is never thrown off it; it only looks
+   and acts inert. */
+.bd-carousel [aria-disabled="true"]:is([data-bd-carousel-prev], [data-bd-carousel-next]) {
+  opacity: var(--bd-carousel-disabled-opacity);
+  cursor: default;
+}
+
+/* The spoken count: read by screen readers, never seen. Local, so the file
+   needs no utility class from the system around it. */
+.bd-carousel-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

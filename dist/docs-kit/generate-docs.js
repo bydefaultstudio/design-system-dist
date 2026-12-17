@@ -122,6 +122,15 @@ const CONFIG = {
   // per scenario from the kit's library, e.g. { open: 'fade' }; unset, each
   // scenario keeps the kit's default (TRANSITION_DEFAULTS).
   transitions: userConfig.transitions || null,
+  // How the page title arrives: any data-bd-enter value. Unset, it slides
+  // up with the rest of the header; By Default OS sets 'sweep'. A site opts
+  // in, so an engine update never changes its titles on its own.
+  titleMotion: (() => {
+    const value = userConfig.titleMotion === undefined ? 'slide-up' : userConfig.titleMotion;
+    const known = ['fade', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'scale', 'blur-in', 'lines', 'words', 'chars', 'sweep', 'none'];
+    if (!known.includes(value)) throw new Error(`docs.config.js titleMotion must be one of ${known.join(', ')}, not ${JSON.stringify(value)}`);
+    return value;
+  })(),
   // The feedback form (opt-in): the footer's "Was this helpful?" block, the
   // shared dialog, Share feedback / Report a problem in the doc bar's menu,
   // and feedback.js. It posts to /api/submit-form, which the site's own
@@ -136,6 +145,11 @@ const CONFIG = {
   // that loads and starts glossary.js itself sets false. See the docs-kit README,
   // "Glossary".
   glossaryDrawer: userConfig.glossaryDrawer !== false,
+  // Glossary card thumbnails: a picture band on every term card, the term's
+  // drawing or its word as a placeholder, in the book cover's ratio. Opt-in,
+  // so a site keeps text cards until it sets true. See the docs-kit README,
+  // "Glossary".
+  glossaryThumbnails: userConfig.glossaryThumbnails === true,
   // By Default OS features. Each writes files a docs-kit project does not own
   // (worker/*.mjs, experiments/, a public /showcase/), and a project with its
   // own Worker has a worker/ folder for other reasons, so each is opt-in.
@@ -287,6 +301,11 @@ if (CONFIG.transitions !== null) {
 
 if (userConfig.feedback !== undefined && typeof userConfig.feedback !== 'boolean') {
   console.error(`❌ Invalid feedback: expected true or false, got ${JSON.stringify(userConfig.feedback)}. The feedback form is opt-in — read the "Feedback" section of the docs-kit README before enabling it.`);
+  process.exit(1);
+}
+
+if (userConfig.glossaryThumbnails !== undefined && typeof userConfig.glossaryThumbnails !== 'boolean') {
+  console.error(`❌ Invalid glossaryThumbnails: expected true or false, got ${JSON.stringify(userConfig.glossaryThumbnails)}. Leave it unset for text cards, or set true for a picture band on every glossary card — see the "Glossary" section of the docs-kit README.`);
   process.exit(1);
 }
 
@@ -1205,7 +1224,7 @@ function getRawIcon(name) {
  * keeps its own drawing as the fallback, so a name the set lacks is left out
  * rather than warned about.
  */
-const RUNTIME_ICON_NAMES = ['copy', 'download', 'check', 'close', 'menu'];
+const RUNTIME_ICON_NAMES = ['copy', 'download', 'check', 'close', 'menu', 'photo-x'];
 
 function runtimeIcons() {
   const icons = {};
@@ -2175,7 +2194,7 @@ function escapeAttr(text) {
 // rather than like the value is wrong. They mirror design-system.css §24.
 const IMAGE_SHORTCODE_VALUES = {
   width: ['s', 'm', 'l'],
-  ratio: ['1x1', '3x2', '4x3', '16x9', '21x9'],
+  ratio: ['4x5', '1x1', '3x2', '4x3', '16x9', '21x9'],
   align: ['left', 'center', 'right'],
   float: ['left', 'right'],
   frame: ['none', 'ground'],
@@ -2405,6 +2424,7 @@ function expandMediaShortcodes(markdown) {
 
 /**
  * {{os-illustration: name="brand-book" alt="…" hue="yellow" field="dark" caption="…" width="m" align="center" float="left"}}
+ * {{os-illustration: name="glossary" alt="" bare="true"}}  ← the <svg> alone
  *
  * One os-illustration inside a page's content, coloured by the colour scope
  * like a cover or a page header (os-illustration-plan.md §5.5). The markdown
@@ -2427,7 +2447,7 @@ const OS_ILLUSTRATION_SHORTCODE_VALUES = {
   align: IMAGE_SHORTCODE_VALUES.align,
   float: IMAGE_SHORTCODE_VALUES.float,
 };
-const OS_ILLUSTRATION_PARAMS = ['name', 'alt', 'hue', 'field', 'caption', 'width', 'align', 'float'];
+const OS_ILLUSTRATION_PARAMS = ['name', 'alt', 'hue', 'field', 'caption', 'width', 'align', 'float', 'bare'];
 
 /**
  * Give every id in one inlined copy a suffix, and every reference to it
@@ -2463,7 +2483,7 @@ function suffixSvgIds(svg, suffix) {
  * @param {string} params - everything between `{{os-illustration:` and `}}`
  * @param {string} line - the whole line, quoted back in any error
  * @param {number} instance - this page's count of shortcode drawings so far
- * @returns {string} a <figure> holding the drawing's frame
+ * @returns {string} a <figure> holding the drawing's frame, or the <svg> alone when bare
  */
 function renderOsIllustrationShortcode(params, line, instance) {
   const { attrs, fail } = parseMediaShortcode(
@@ -2478,10 +2498,25 @@ function renderOsIllustrationShortcode(params, line, instance) {
   // the aria-label, breaking the <svg> tag.
   if (alt.includes('{{')) fail('alt is read aloud as text — it can\'t hold a {{…}} shortcode');
   if (attrs.float && attrs.align) fail('float and align both place the figure — give it one');
+  // bare="true" drops the figure and frame, for a slot that styles the
+  // <svg> itself and carries the hue on its own element, such as a
+  // .book-cover-media written out in a demo. Everything the frame or figure
+  // would have held is refused, so nothing is silently ignored.
+  if (attrs.bare !== undefined && attrs.bare !== 'true') fail('bare takes "true" or nothing');
+  const bare = attrs.bare === 'true';
+  if (bare) {
+    const held = ['hue', 'field', 'caption', ...IMAGE_BOX_PARAMS].filter(key => attrs[key] !== undefined);
+    if (held.length) fail(`bare="true" inlines the drawing alone, so ${held.join(', ')} has nowhere to go — put data-color on the slot that holds it`);
+    // The hue is on the author's slot, out of the build's sight, so the
+    // contrast check for an informative drawing cannot run: decoration only.
+    if (attrs.alt.trim()) fail('bare="true" is for decoration — use alt=""');
+  }
 
   let illustration;
   try {
-    illustration = resolveOsIllustration({ osIllustration: attrs.name, hue: attrs.hue, field: attrs.field }, 'the shortcode');
+    illustration = bare
+      ? getOsIllustration(attrs.name, 'the shortcode')
+      : resolveOsIllustration({ osIllustration: attrs.name, hue: attrs.hue, field: attrs.field }, 'the shortcode');
   } catch (error) {
     fail(error.message.replace(/^the shortcode: /, ''));
   }
@@ -2504,6 +2539,7 @@ function renderOsIllustrationShortcode(params, line, instance) {
     if (named === svg) fail(`"${attrs.name}" has no aria-hidden on its root <svg> to replace — re-run the import on it`);
     svg = named;
   }
+  if (bare) return svg.replace(/\n\s*\n/g, '\n');
 
   const box = IMAGE_BOX_PARAMS
     .filter(key => attrs[key])
@@ -3013,6 +3049,8 @@ const PAGE_TYPES = {
 const MOTION = {
   headerGroup: ' data-bd-stagger',
   headerPart: ' data-bd-enter="slide-up"',
+  // The title is the one part a site chooses (docs.config.js titleMotion).
+  headerTitle: ` data-bd-enter="${CONFIG.titleMotion}"`,
   bar: ' data-bd-enter="fade"',
   shelf: ' data-bd-stagger="4"',
   cover: ' data-bd-animate="slide-up"',
@@ -3289,7 +3327,7 @@ function renderLogoSpecFigure(id) {
   }
   return `<figure class="logo-spec border border-faded" data-logo-spec="${id}">
   <div class="logo-spec-stage"></div>
-  <figcaption class="logo-spec-caption text-size-small text-secondary"></figcaption>
+  <figcaption class="logo-spec-caption body-s text-secondary"></figcaption>
 </figure>`;
 }
 
@@ -3486,7 +3524,7 @@ let _extraContentHtml = null;
 // and no other By Default mention (brand.js ENGINE_CREDIT).
 function engineCreditHtml() {
   if (!BRAND || BRAND.slug === brandFile.ENGINE_HOME_SLUG) return '';
-  return `\n                    <p class="text-size-small text-secondary" data-engine-credit>${brandFile.ENGINE_CREDIT}</p>`;
+  return `\n                    <p class="body-s text-secondary" data-engine-credit>${brandFile.ENGINE_CREDIT}</p>`;
 }
 
 /** The page's closing chrome. `footerText` is the brand's plain text, escaped here. */
@@ -3508,7 +3546,7 @@ function buildPageChrome(footerText) {
         <footer class="footer">
             <div class="footer-inner">
                 <div class="footer-bottom" data-layout="center">
-                    <p class="text-size-small text-secondary">${escapeAttr(String(footerText || ''))}</p>${engineCreditHtml()}
+                    <p class="body-s text-secondary">${escapeAttr(String(footerText || ''))}</p>${engineCreditHtml()}
                 </div>
             </div>
         </footer>`;
@@ -4339,12 +4377,14 @@ function generatePageNav(file, pageOrder) {
  * .page-header-subtitle itself and wins the specificity tie on source order,
  * so the attribute would be inert and imply behaviour that does not happen.
  */
-function buildPageHeaderHtml({ title, subtitle = '', eyebrow = '', actions = '', flipId = '', illustration = null } = {}) {
+function buildPageHeaderHtml({ title, subtitle = '', eyebrow = '', actions = '', flipId = '', illustration = null, dock = true } = {}) {
   if (!title) return '';
   const flipAttr = flipId ? ` data-flip-id="${escapeAttr(flipId)}"` : '';
+  // A header that must not dock (docs-site.css, "Page header: scroll-under").
+  const dockAttr = dock ? '' : ' data-dock="off"';
   const parts = [];
   if (eyebrow) parts.push(`<p class="eyebrow"${MOTION.headerPart}>${eyebrow}</p>`);
-  parts.push(`<h1 class="page-header-title"${flipAttr}${MOTION.headerPart}>${title}</h1>`);
+  parts.push(`<h1 class="page-header-title"${flipAttr}${MOTION.headerTitle}>${title}</h1>`);
   if (subtitle) parts.push(`<p class="page-header-subtitle"${MOTION.headerPart}>${subtitle}</p>`);
   if (actions) parts.push(`<div class="page-header-actions"${MOTION.headerPart}>${actions}</div>`);
   // The cascade's group is whichever element holds the parts directly.
@@ -4353,7 +4393,7 @@ function buildPageHeaderHtml({ title, subtitle = '', eyebrow = '', actions = '',
   // columns, so it is emitted with the slot and only with the slot. The hue
   // on the header becomes its field and text colour.
   if (illustration) {
-    return `<header class="page-header" data-align="center"${osIllustrationAttrs(illustration)}>
+    return `<header class="page-header" data-align="center"${dockAttr}${osIllustrationAttrs(illustration)}>
       <div class="page-header-container">
         <div class="page-header-content"${MOTION.headerGroup}>
           ${parts.join('\n          ')}
@@ -4362,7 +4402,7 @@ function buildPageHeaderHtml({ title, subtitle = '', eyebrow = '', actions = '',
       </div>
     </header>`;
   }
-  return `<header class="page-header" data-align="center">
+  return `<header class="page-header" data-align="center"${dockAttr}>
       <div class="page-header-container"${MOTION.headerGroup}>
         ${parts.join('\n        ')}
       </div>
@@ -4409,6 +4449,35 @@ function glossaryOsIllustration(slug) {
     { osIllustration: slug, ...sectionHueFor(card) },
     `cms/${GLOSSARY_FOLDER}/${slug}.md`
   );
+}
+
+/**
+ * The picture band on a glossary card when glossaryThumbnails is on
+ * (docs-site.css, "Card thumbnails"). The term's own drawing where it has
+ * one, by the same rule as the entry's art strip; otherwise the term's word
+ * on the field, as the drawings' placeholder covers set it, so every card
+ * carries a band and the grid stays even. The placeholder repeats the card
+ * title, so it is aria-hidden; the drawing is already aria-hidden by its file.
+ * No pause button: a card is a link, and an animated drawing loops only in
+ * the entry's art strip and the drawer.
+ *
+ * The drawing is not written into the page: the band points at its file and
+ * os-illustration.js loads it as the card nears the screen, with a skeleton
+ * until it arrives (os-illustration-loading-plan.md). Inlining all of them
+ * took the page past a megabyte and broke it on iPad Safari (#308). The file
+ * served is the file saved, so a redrawn term needs only a rebuild, and
+ * resolving it here still fails the build on a missing one.
+ */
+function glossaryCardThumbnail(slug, title) {
+  const art = glossaryOsIllustration(slug);
+  if (art) {
+    const src = `/assets/images/os-illustrations/${slug}.svg`;
+    return `<div class="glossary-card-art"${osIllustrationAttrs(art)} data-os-illustration-src="${src}"><span class="skeleton-line" aria-hidden="true"></span></div>`;
+  }
+  const card = (CONFIG.indexCards || []).find(c => c.href === `/${GLOSSARY_FOLDER}.html`);
+  const hue = (card && card.hue) || '';
+  const color = hue ? ` data-color="${hue}"` : '';
+  return `<div class="glossary-card-art"${color}><span class="glossary-card-placeholder" aria-hidden="true">${escapeGlossaryHtml(title)}</span></div>`;
 }
 
 /**
@@ -4590,7 +4659,7 @@ function buildPageScripts(section, frontmatter, navBase = '../') {
 // JS ships in dist/js/ automatically gets its script include documented.
 const COMPONENT_MODULES = require('./component-modules.json');
 const { isPortableComponentPage, isBrandContent } = require('./portable');
-const { loadGlossary, renderGlossaryList, renderTopicChips, entryAppendix, glossaryFeed } = require('./glossary');
+const { loadGlossary, renderGlossaryList, renderTopicChips, entryAppendix, glossaryFeed, escapeHtml: escapeGlossaryHtml } = require('./glossary');
 
 // The glossary (cms/glossary/), loaded once per run in generateDocs and read by
 // generatePage for {{glossary-terms}}. Null when the directory does not exist.
@@ -4754,7 +4823,7 @@ function expandGlossaryPlaceholders(content, file) {
         return renderGlossaryList(GLOSSARY, entryHref, slug => {
           const art = glossaryOsIllustration(slug);
           return art ? art.color : '';
-        });
+        }, CONFIG.glossaryThumbnails ? glossaryCardThumbnail : null);
       }
       if (block === 'topics') return renderTopicChips(GLOSSARY);
       return String(GLOSSARY.published.length);
@@ -4871,7 +4940,7 @@ function expandHtmlBody(content, file) {
 function brandLogoSvg(id, source) {
   const logos = BRAND && BRAND.logos;
   if (!logos || !Array.isArray(logos.variants) || !logos.variants.length) {
-    return `<span class="text-size-xlarge">${escapeAttr(brandLogoName())}</span>`;
+    return `<span class="body-2xl">${escapeAttr(brandLogoName())}</span>`;
   }
   const wanted = id === 'primary' ? logos.primary : id;
   const variant = logos.variants.find((v) => v.id === wanted) || (id === 'primary' ? logos.variants[0] : null);
@@ -5170,6 +5239,9 @@ function generatePage(file, template, pageOrder, sidebarOrderMap = {}, subsectio
     flipId: flipIdFromHref(file.htmlName),
     // The drawing named after the page, or what frontmatter declares.
     illustration: resolveOsIllustration(pageOsIllustration(frontmatter, file), `cms/${file.filename}`),
+    // The glossary list is hundreds of cards long: docked, its whole content
+    // became one page-tall layer that crashed Safari on iPhone.
+    dock: !(GLOSSARY && file.htmlPath === 'glossary.html'),
   }) : '';
 
   // Page depth drives every relative href; folderless pages sit at output
@@ -5627,7 +5699,7 @@ window.bdIcons = Object.freeze(${JSON.stringify(runtimeIcons())});
     + '<div class="search-filters segmented-control" role="group" aria-label="Filter results by type" hidden></div>'
     // In the DOM from first render and never display:none — a live region
     // revealed at announce time is not reliably announced (spec/login.md).
-    + '<p class="search-status text-size-s text-faded" aria-live="polite"></p>'
+    + '<p class="search-status body-s text-faded" aria-live="polite"></p>'
     // role="listbox" may own only options and groups. The listbox therefore
     // takes result rows and nothing else; the panel beside it takes every other
     // state — the idle content, the callouts, the loading skeleton.
@@ -7605,6 +7677,19 @@ function removeUninstalledOutputs() {
 }
 
 /**
+ * Take the page bar's .md items off a page whose markdown source is withheld,
+ * so the menu never offers a file the build did not publish (a dead link the
+ * site build would rightly refuse). The page itself is unchanged.
+ */
+function dropMarkdownItems(pagePath) {
+  const out = path.join(OUTPUT_DIR, pagePath.replace(/^\//, ''));
+  if (!fs.existsSync(out)) return;
+  const html = fs.readFileSync(out, 'utf8');
+  const next = html.replace(/<div data-auth-role="team" role="presentation">\s*<div class="dropdown-divider" role="separator"><\/div>\s*<a href="[^"]*" class="dropdown-item js-md-download"[\s\S]*?class="dropdown-item js-md-open"[\s\S]*?<\/a>\s*<\/div>/, '');
+  if (next !== html) fs.writeFileSync(out, next);
+}
+
+/**
  * A guide the package ships can link to a page this site doesn't have: one
  * of the engine's own docs pages, an app in a package the site doesn't
  * install, an app switched off. On this site that link is plain text, so
@@ -8228,8 +8313,8 @@ function showcaseCard(asset, { kind, navBase }) {
   const initials = escapeAttr(author ? author.initials : '');
   const avatar = author && author.avatar ? `<img src="${navBase}${escapeAttr(author.avatar)}" alt="">` : '';
   const heading = kind === 'feed'
-    ? `<h2 class="text-size-l showcase-post-title" id="${titleId}">${title}</h2>`
-    : `<h1 class="text-size-l showcase-post-title" id="${titleId}">${title}</h1>`;
+    ? `<h2 class="body-l showcase-post-title" id="${titleId}">${title}</h2>`
+    : `<h1 class="body-l showcase-post-title" id="${titleId}">${title}</h1>`;
   const open = kind === 'feed'
     ? `
                     <a class="button showcase-post-open" data-variant="text" data-icon-only href="${escapeAttr(slug)}.html" aria-label="Open ${title}">${getIcon('full-screen')}</a>`
@@ -8252,7 +8337,7 @@ function showcaseCard(asset, { kind, navBase }) {
                   <div class="showcase-post-caption">
                     ${heading}
                     <p class="text-secondary">${escapeAttr(data.description)}</p>
-                    <time class="text-size-xs text-faded" datetime="${data.date}">${showcaseDate(data.date)}</time>
+                    <time class="body-s text-faded" datetime="${data.date}">${showcaseDate(data.date)}</time>
                   </div>
                 </article>`;
 }
@@ -9246,6 +9331,7 @@ async function generateDocs() {
         if (!pagesWithLinks.has(page)) continue;
         sourcePages.delete(source);
         withheldSources.add(source);
+        dropMarkdownItems(page);
       }
       console.warn(`⚠️  ${withheldSources.size} markdown source(s) withheld from publishing for those links: ${[...withheldSources].join(', ')}`);
     }

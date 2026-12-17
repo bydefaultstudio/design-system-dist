@@ -9,7 +9,7 @@ navigation, dark mode, and the design system's styling out of the box.
 ## Install
 
 ```bash
-npm install "github:bydefaultstudio/design-system-dist#semver:^8.8.0"
+npm install "github:bydefaultstudio/design-system-dist#semver:^9.0.0"
 ```
 
 The generator is a tool, not an asset — run it in place from `node_modules`.
@@ -126,9 +126,11 @@ automatically — external URLs pass through untouched.
 | `markdownSourceBase` | none | serve path of the .md sources; enables "view as markdown" menu items |
 | `search` | on with `install`, else `false` | the header search button, its dialog and `/search.html`. Run `npx bd-search` from the site root after the site is assembled to build the indexes; `false` opts out. A site that sets its own `uiScripts` lists `search.js` itself. Node 20.19 or later |
 | `validateLayers` | `false` | require a valid `layer:` field in every file's frontmatter |
+| `titleMotion` | `'slide-up'` | how the page title arrives: any BD Animate `data-bd-enter` value. `'sweep'` is the colour sweep, coloured by your theme's `--motion-element-sweep-colors` (a blur and fade without them). An unknown value fails the build |
 | `transitions` | the kit's defaults | which named transition each navigation scenario plays, e.g. `{ open: 'fade' }`. The router is on for every site; read the "Page transitions" section |
 | `feedback` | `false` | the feedback form: "Was this helpful?" at the foot of every page, Share feedback and Report a problem in the bar's menu, and one shared dialog. **Opt-in only**: it needs `forms` passed to `createGate()` and the `SITE_KEY` secret; read the "Feedback" section first |
 | `feedbackScript` | kit copy | where the site serves `feedback.js`, when it keeps its own copy; unset, the kit ships it to `assets/docs-kit/feedback.js` |
+| `glossaryThumbnails` | `false` | a picture band on every glossary card: the term's drawing, or its word as a placeholder where none is drawn. The band takes the book cover's media ratio (`--book-cover-media-ratio`). Read the "Glossary" section |
 | `glossaryDrawer` | `true` | the glossary reading drawer, shipped whenever `cms/glossary/` exists; set `false` when the site loads and starts `glossary.js` itself. Read the "Glossary" section |
 | `showcase` | `false` | By Default OS's Showcase: public `/showcase/` pages from `cms/showcase/`, `worker/showcase-assets.mjs`, and two cursor drawings under `assets/images/svg-cursors/` |
 | `siteMap` | `false` | writes `experiments/site-map-data.js`, every page as data for the site-map experiment |
@@ -541,7 +543,8 @@ The router names no module. Any script that touches page content must:
    with the departing container in `event.detail.container`).
 
 Listeners run in registration order, so a module whose `bd:after-nav` work
-another module depends on loads first (`bd-video.js` before `gallery.js`).
+another module depends on loads first (a player script before a module that
+binds to its players).
 Declare it with `loadsAfter` in the module's ledger entry, and
 `npx bd-verify-router` fails when the site loads them the other way round.
 
@@ -981,6 +984,18 @@ login page (`window.bdPaths.login`, `/auth/login.html` on every site).
 
 Set `glossaryDrawer: false` if your site loads `glossary.js` itself and calls
 `window.initGlossary`. Otherwise the kit's copy loads it a second time.
+
+Set `glossaryThumbnails: true` to lead every card with a picture band. A term
+with a drawing in `assets/images/os-illustrations/<slug>.svg` shows it, on its
+hue's field; a term without one shows its word on the same field, so the grid
+stays even and each new drawing replaces its placeholder with no other change.
+The band's shape is the book cover's media ratio: 16 / 10 unless a container
+sets `--book-cover-media-ratio`. Off by default: cards stay text only.
+
+Drawings load as their cards near the screen, from the same files at
+`/assets/images/os-illustrations/<slug>.svg`, so that folder must be served at
+the site root. Updating a drawing is saving its file; the page needs no other
+change.
 
 ## Versioning
 

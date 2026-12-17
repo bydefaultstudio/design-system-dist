@@ -1,10 +1,10 @@
-<!-- @bydefaultstudio/design-system v8.8.0 -->
+<!-- @bydefaultstudio/design-system v9.0.0 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Styleguide (core) — By Default Design System v8.8.0</title>
+  <title>Styleguide (core) — By Default Design System v9.0.0</title>
   <meta name="robots" content="noindex, nofollow" />
 
   <!-- Framework CSS (same folder). Brand arrives through theme.css below. -->
@@ -65,12 +65,12 @@
         <div class="block gap-l">
           <div class="sg-header">
             <div class="block gap-s">
-              <p class="eyebrow">By Default Design System v8.8.0</p>
+              <p class="eyebrow">By Default Design System v9.0.0</p>
               <h1>Styleguide</h1>
             </div>
             <button type="button" class="button" data-variant="outline-faded" data-size="small" id="sg-theme-toggle" aria-pressed="false">Dark mode</button>
           </div>
-          <p class="text-size-s">Every framework primitive on one page, rendered by the packaged <code>design-system-core.css</code>. The values you see are the neutral engine defaults. To preview a brand, place a <code>theme.css</code> beside this file and reload. Components that need JavaScript at runtime are shown in fixed states and say so.</p>
+          <p class="body-s">Every framework primitive on one page, rendered by the packaged <code>design-system-core.css</code>. The values you see are the neutral engine defaults. To preview a brand, place a <code>theme.css</code> beside this file and reload. Components that need JavaScript at runtime are shown in fixed states and say so.</p>
           <ul class="sg-toc">
             <li><a href="#type">Type</a></li>
             <li><a href="#inline">Inline text</a></li>
@@ -117,11 +117,17 @@
           <p class="eyebrow">An eyebrow labels the section above a heading</p>
           <p>This paragraph demonstrates how body text looks across your layout. <strong>Bold text</strong> adds emphasis, while <em>italics</em> offer a subtle highlight. You can also use <s>strikethrough</s> to show edits, or an <a href="#type">inline link</a> for navigation. A full paragraph like this one is the fastest way to judge readability, measure, and rhythm against a brand's type choices.</p>
           <div class="sg-spec">
-            <code>.text-size-xl</code><p class="text-size-xl">Lead paragraph text for hero sections and introductions.</p>
-            <code>.text-size-l</code><p class="text-size-l">Introductory text that sits between headings and body.</p>
-            <code>.text-size-m</code><p class="text-size-m">The default body size, stated explicitly.</p>
-            <code>.text-size-s</code><p class="text-size-s">Smaller supporting text for secondary information.</p>
-            <code>.text-size-xs</code><p class="text-size-xs">Captions, metadata, and fine print.</p>
+            <code>.display-xl</code><p class="display-xl">Every decision starts here</p>
+            <code>.display-l</code><p class="display-l">Type with purpose</p>
+            <code>.display-m</code><p class="display-m">Design with intent</p>
+            <code>.body-2xl</code><p class="body-2xl">Lead paragraph text for hero sections and introductions.</p>
+            <code>.body-xl</code><p class="body-xl">A light sub-line that sets the scene in one sentence.</p>
+            <code>.body-l</code><p class="body-l">Introductory text that sits between headings and body.</p>
+            <code>.body-m</code><p class="body-m">The default body size, stated explicitly.</p>
+            <code>.body-s</code><p class="body-s">Smaller supporting text for secondary information.</p>
+            <code>.body-2xs</code><p class="body-2xs">Fine print, for a licence line or a timestamp.</p>
+            <code>.eyebrow</code><p class="eyebrow">Small capitals above a heading</p>
+            <code>.label</code><p class="label">The name of a field or a group</p>
           </div>
           <blockquote><p>Words matter, but how those words are presented matters just as much. Typography transforms content from mundane to magical.</p></blockquote>
           <p><small>Additional fees may apply. Delivery times are approximate. Terms and conditions apply.</small></p>
@@ -189,7 +195,7 @@
       <div class="container-m">
         <div class="block gap-l">
           <h2>Buttons</h2>
-          <p class="text-size-s">Base class <code>.button</code>, variation via <code>data-*</code> attributes, state via <code>.is-*</code> classes. A bare <code>&lt;button&gt;</code> is a reset only.</p>
+          <p class="body-s">Base class <code>.button</code>, variation via <code>data-*</code> attributes, state via <code>.is-*</code> classes. A bare <code>&lt;button&gt;</code> is a reset only.</p>
           <h3>Variants</h3>
           <div class="sg-row">
             <button type="button" class="button">Primary</button>
@@ -229,7 +235,7 @@
             <button type="button" class="button" data-variant="faded">Cancel</button>
             <button type="button" class="button">Confirm</button>
           </div>
-          <p class="text-size-s">A link styled as a button ships as a real <code>&lt;a href&gt;</code>: <a class="button" href="#buttons" data-size="small">Link as button</a></p>
+          <p class="body-s">A link styled as a button ships as a real <code>&lt;a href&gt;</code>: <a class="button" href="#buttons" data-size="small">Link as button</a></p>
         </div>
       </div>
     </div>
@@ -371,7 +377,7 @@
       <div class="container-m">
         <div class="block gap-l">
           <h2>Disclosure</h2>
-          <p class="text-size-s">Native <code>details</code> and <code>summary</code>. Fully interactive with no JavaScript.</p>
+          <p class="body-s">Native <code>details</code> and <code>summary</code>. Fully interactive with no JavaScript.</p>
           <details>
             <summary>What does the framework ship?</summary>
             <div class="disclosure-content">
@@ -427,7 +433,7 @@
       <div class="container-m">
         <div class="block gap-l">
           <h2>Divider</h2>
-          <p class="text-size-s">A bare <code>hr</code>, then the composable variants.</p>
+          <p class="body-s">A bare <code>hr</code>, then the composable variants.</p>
           <hr>
           <hr class="divider divider--subtle">
           <hr class="divider divider--strong">
@@ -470,8 +476,8 @@
             <code>--font-2xl</code><span style="font-size: var(--font-2xl);">Aa</span>
             <code>--font-xl</code><span style="font-size: var(--font-xl);">Aa</span>
             <code>--font-l</code><span style="font-size: var(--font-l);">Aa</span>
-            <code>--font-m</code><span style="font-size: var(--font-m);">Aa (default body)</span>
-            <code>--font-s</code><span style="font-size: var(--font-s);">Aa</span>
+            <code>--font-m</code><span style="font-size: var(--font-m);">Aa</span>
+            <code>--font-s</code><span style="font-size: var(--font-s);">Aa (default body)</span>
             <code>--font-xs</code><span style="font-size: var(--font-xs);">Aa</span>
             <code>--font-2xs</code><span style="font-size: var(--font-2xs);">Aa</span>
             <code>--font-3xs</code><span style="font-size: var(--font-3xs);">Aa</span>
@@ -487,7 +493,7 @@
       <div class="container-m">
         <div class="block gap-l">
           <h2>Type families</h2>
-          <p class="text-size-s">Family slots, not faces. The engine ships neutral system stacks; your theme.css loads the brand's licensed faces into these slots.</p>
+          <p class="body-s">Family slots, not faces. The engine ships neutral system stacks; your theme.css loads the brand's licensed faces into these slots.</p>
           <div class="sg-spec">
             <code>--font-primary</code><span style="font-family: var(--font-primary); font-size: var(--font-3xl);">The interface voice</span>
             <code>--font-secondary</code><span style="font-family: var(--font-secondary); font-size: var(--font-3xl);">The editorial voice</span>
@@ -557,7 +563,7 @@
       <div class="container-m">
         <div class="block gap-l">
           <h2>Colour (semantic)</h2>
-          <p class="text-size-s">Only the semantic layer is API. Toggle dark mode above to watch every token re-resolve.</p>
+          <p class="body-s">Only the semantic layer is API. Toggle dark mode above to watch every token re-resolve.</p>
           <div class="grid cols-2 gap-l">
             <div class="sg-stack">
               <div class="sg-swatch"><div class="sg-swatch-chip" style="background: var(--text-primary);"></div><code>--text-primary</code></div>
@@ -589,7 +595,7 @@
       <div class="container-m">
         <div class="block gap-l">
           <h2>Borders</h2>
-          <p class="text-size-s">Composable: position class + width + style + colour.</p>
+          <p class="body-s">Composable: position class + width + style + colour.</p>
           <div class="grid cols-2 gap-l">
             <p class="border border-faded" style="padding: var(--space-l);"><code>.border .border-faded</code></p>
             <p class="border border-m border-secondary" style="padding: var(--space-l);"><code>.border .border-m .border-secondary</code></p>

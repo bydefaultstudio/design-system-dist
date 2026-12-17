@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 /* ==========================================================================
    BD Animate — companion stylesheet for assets/js/bd-animate.js
    ==========================================================================
@@ -47,6 +47,13 @@
 .js:not(.bd-animate-off) [data-bd-animate]:not([data-bd-revealed]),
 .js:not(.bd-animate-off) [data-bd-enter]:not([data-bd-revealed]) {
   transition: none;
+}
+
+/* A character split keeps each word on one line. The engine wraps every
+   word of a chars or sweep split in this span; without it, each separate
+   character is a place the line can break, mid-word. */
+.bd-split-word {
+  white-space: nowrap;
 }
 
 /* Print sees the finished page. */

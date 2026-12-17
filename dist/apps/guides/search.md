@@ -77,7 +77,7 @@ access: "community"
 
   <!-- In the DOM from first render and never display:none — a live region
        revealed at announce time is not reliably announced (cms/login.md). -->
-  <p class="search-status text-size-s text-faded" aria-live="polite"></p>
+  <p class="search-status body-s text-faded" aria-live="polite"></p>
 
   <!-- role="listbox" may own only options and groups. The listbox therefore
        takes result rows and nothing else; the panel beside it takes every

@@ -382,7 +382,7 @@ function documentedAt(name, mentions, density) {
 // A name no page writes in a <code> still has to land somewhere. Two fallbacks,
 // in order of how much they actually know:
 //
-//   1. Its family. `--headline-weight` is undocumented but `--headline-size` is
+//   1. Its family. `--display-xl-weight` is undocumented but `--display-xl-size` is
 //      on typography.html, so the family has a home and the sibling inherits it.
 //      This is inference from the docs, not from a hand-written rule, so it
 //      cannot drift as pages move.

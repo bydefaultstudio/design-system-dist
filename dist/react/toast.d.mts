@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 export type ToastType = 'default' | 'success' | 'warning' | 'danger' | 'info';
 
 /**

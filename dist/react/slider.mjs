@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 /**
  * <Slider> — React adapter over the Slider markup contract (spec/slider.md).
  *

@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v8.8.0 */
+/* @bydefaultstudio/design-system v9.0.0 */
 /* ─────────────────────────────
    DESIGN SYSTEM FRAMEWORK
    ───────────────────────────── */
@@ -37,7 +37,7 @@
      italic, so emphasis reads as plain italic; a brand points --font-accent
      at its accent face (By Default: Bugrino). No weight is set: the face's
      own nearest weight is used, so a bold-only accent face never fakes one. */
-  --font-accent:       var(--title-family);
+  --font-accent:       var(--heading-family);
   --font-accent-style: italic;
 
   /* Greeking slots: a face that renders text unreadable, so a work-in-progress
@@ -179,62 +179,157 @@
   --letter-spacing-l: 0.12em;
   --letter-spacing-xl: 0.24em;
 
-  /* -- Type roles — semantic tokens composing the primitives into four
-     role-based building blocks (headline, title, label, body). Each role
-     covers four dimensions: size, weight, leading (line-height), and
-     tracking (letter-spacing).
+  /* type-names:start
+     -- Type roles --
+     Two layers. The --font-* sizes above are numbers with no meaning; these
+     role tokens bundle size, line height, weight and tracking into the
+     styles the Figma library names. A Figma style path, lower-cased and
+     joined with hyphens, is the code name: Display/XL is --display-xl-* and
+     .display-xl, Body/M is --body-m-* and .body-m.
 
      Sizes are stepped rem, never clamp() with a vw term: a vw component in
      font-size doesn't track browser zoom or user font-size preferences
-     (WCAG 1.4.4 Resize Text). Each role steps down through the width tiers
-     below this block. -- */
+     (WCAG 1.4.4 Resize Text). A role steps down once, below 960px (the
+     mobile tier after this block); there is no laptop step.
 
-  /* Headline — the biggest thing on a page; one per page (h1). */
-  --headline-size:     var(--font-8xl);  /* 56px · 48px ≤1439 · 28px ≤959 */
+     Where a role replaces an 8.x name it reads that name, which still holds
+     the value (Deprecated type names, below), so a theme that sets the old
+     name keeps its effect through 9.x. -- */
+
+  /* Display: hero and opening type, larger than any heading. Use the
+     classes; h1 to h6 stay on the heading scale. */
+  --display-xl-size:     var(--headline-size);     /* 56px · 36px ≤959 */
+  --display-xl-weight:   var(--headline-weight);
+  --display-xl-leading:  var(--headline-leading);  /* 1 */
+  --display-xl-tracking: var(--headline-tracking); /* -0.04em */
+  --display-xl-width:    var(--headline-width);
+
+  --display-l-size:     var(--font-7xl);           /* 48px · 32px ≤959 */
+  --display-l-weight:   var(--font-weight-regular);
+  --display-l-leading:  1.1;
+  --display-l-tracking: -0.04em;
+
+  --display-m-size:     var(--title-size);         /* 40px · 24px ≤959 */
+  --display-m-weight:   var(--title-weight);
+  --display-m-leading:  var(--title-leading);      /* 1.15 */
+  --display-m-tracking: var(--title-tracking);     /* -0.04em */
+
+  /* Heading: h1 to h6. Sizes stop at about twice body, as Material 3,
+     Primer, Spectrum and Apple do; h4 to h6 hold their size at every
+     width, and h5 and h6 lean on weight rather than size. */
+  --heading-family: var(--title-family);
+
+  --heading-h1-size:     var(--font-5xl);          /* 36px · 32px ≤959 */
+  --heading-h1-weight:   var(--font-weight-regular);
+  --heading-h1-leading:  var(--line-height-m);
+  --heading-h1-tracking: -0.03em;
+
+  --heading-h2-size:     var(--font-3xl);          /* 28px · 24px ≤959 */
+  --heading-h2-weight:   var(--font-weight-regular);
+  --heading-h2-leading:  var(--line-height-m);
+  --heading-h2-tracking: -0.03em;
+
+  --heading-h3-size:     var(--font-2xl);          /* 24px · 22px ≤959 */
+  --heading-h3-weight:   var(--font-weight-regular);
+  --heading-h3-leading:  var(--line-height-m);
+  --heading-h3-tracking: -0.03em;
+
+  --heading-h4-size:     var(--font-l);            /* 20px */
+  --heading-h4-weight:   var(--font-weight-regular);
+  --heading-h4-leading:  var(--line-height-l);
+  --heading-h4-tracking: -0.03em;
+
+  --heading-h5-size:     var(--font-m);            /* 18px */
+  --heading-h5-weight:   var(--font-weight-semi-bold);
+  --heading-h5-leading:  var(--line-height-l);
+  --heading-h5-tracking: 0;
+
+  --heading-h6-size:     var(--font-s);            /* 16px */
+  --heading-h6-weight:   var(--font-weight-semi-bold);
+  --heading-h6-leading:  var(--line-height-l);
+  --heading-h6-tracking: 0;
+
+  /* Body: running text and the sizes around it. A weight version (Body/M
+     Semibold) is the body class plus a weight utility, not a token. */
+  --body-2xl-size:     var(--text-size-xl);        /* 28px · 24px ≤959 */
+  --body-2xl-weight:   var(--font-weight-regular);
+  --body-2xl-leading:  var(--line-height-m);
+  --body-2xl-tracking: 0;
+
+  --body-xl-size:     var(--subline-size);         /* 24px · 20px ≤959 */
+  --body-xl-weight:   var(--subline-weight);       /* 300, Body/XL Light */
+  --body-xl-leading:  var(--line-height-m);
+  --body-xl-tracking: 0;
+
+  --body-l-size:     var(--text-size-l);           /* 20px */
+  --body-l-weight:   var(--font-weight-regular);
+  --body-l-leading:  var(--line-height-l);
+  --body-l-tracking: 0;
+
+  --body-m-size:     var(--body-size);             /* 16px, the page's text */
+  --body-m-weight:   var(--body-weight);
+  --body-m-leading:  var(--body-leading);          /* 1.6 */
+  --body-m-tracking: var(--body-tracking);
+
+  --body-s-size:     var(--text-size-s);           /* 14px */
+  --body-s-weight:   var(--font-weight-regular);
+  --body-s-leading:  var(--line-height-xl);
+  --body-s-tracking: 0;
+
+  --body-2xs-size:     var(--font-2xs);            /* 12px */
+  --body-2xs-weight:   var(--font-weight-regular);
+  --body-2xs-leading:  var(--line-height-xl);
+  --body-2xs-tracking: 0;
+
+  /* Eyebrow: small capitals above a heading, and meta rows. 12px at every
+     width, chosen knowingly below the 14px phone floor (2026-12-07). */
+  --eyebrow-size:     var(--font-2xs);             /* 12px */
+  --eyebrow-weight:   var(--font-weight-medium);
+  --eyebrow-leading:  var(--line-height-s);
+  --eyebrow-tracking: var(--letter-spacing-m);     /* 0.06em */
+
+  /* Label: text that names a field or a group, and nothing else (<label>,
+     .label). Until 9.0.0 the name meant the eyebrow, which is now its own
+     role above. */
+  --label-size:     var(--font-s);                 /* 16px */
+  --label-weight:   var(--font-weight-medium);
+  --label-leading:  var(--line-height-m);          /* 1.2 */
+  --label-tracking: 0;
+
+  /* -- Deprecated type names, removed in 10.0.0 --
+     The 8.x role names. Through 9.x they still hold the values the roles
+     above read, so a theme that sets one keeps its effect and CSS that reads
+     one still works; 10.0.0 moves each value onto its role and deletes
+     these. `npx bd-migrate-type` renames them in a project. */
+  --headline-size:     var(--font-8xl);
   --headline-weight:   400;
   --headline-leading:  var(--line-height-s);
   --headline-tracking: -0.04em;
-  --headline-width: var(--font-condensed);
+  --headline-width:    var(--font-condensed);
 
-  /* Subline — sub-heading scale, sits between title and body. Independent
-     of --text-size-l so it can be tuned without dragging modifier text. */
-  --subline-size:    var(--font-2xl);    /* 24px · 20px ≤1439 */
-  --subline-weight:  300;
-
-
-  /* Title — section heads and recurring labels within a page (h2). */
-  --title-size:     var(--font-6xl);     /* 40px · 36px ≤1439 · 24px ≤959 */
+  --title-size:     var(--font-6xl);
   --title-weight:   400;
-  --title-leading:  var(--line-height-m);
+  --title-leading:  1.15;
   --title-tracking: -0.04em;
-  --title-family: var(--font-primary);
+  --title-family:   var(--font-primary);
 
+  --subline-size:   var(--font-2xl);
+  --subline-weight: 300;
 
-  /* Label — meta rows, eyebrows, captions */
-  --label-size:     var(--font-2xs);
-  --label-weight:   500;
-  --label-leading:  var(--line-height-s);
-  --label-tracking: var(--letter-spacing-m);
-
-  /* Body — running text. One size at every width: the old fluid ceiling
-     (18px) only engaged beyond ~1900px viewports, so 16px is the honest
-     static value. */
   --body-size:     var(--font-s);
   --body-weight:   var(--font-weight-regular);
   --body-leading:  var(--line-height-xl);
   --body-tracking: 0;
 
-  /* Text size utility scale — stepped tokens consumed by .text-size-* utilities.
-     Use these on any selector when you want a utility-style size without the class. */
-  --text-size-xl: var(--font-3xl);       /* 28px · 24px ≤959 */
-  --text-size-l:  var(--font-l);         /* 20px */
+  --text-size-xl: var(--font-3xl);
+  --text-size-l:  var(--font-l);
   --text-size-m:  var(--body-size);
-  --text-size-s:  var(--font-xs);        /* 14px — the old fluid ceiling (16px)
-                                            only engaged beyond ~1400px */
+  --text-size-s:  var(--font-xs);
   --text-size-xs: var(--font-xs);
+  /* type-names:end */
 
   /* Icon Size */
-  --icon-size: 1.3rem;
+  --icon-size: var(--icon-size-s); /* 20px, on its own scale (was 1.3rem, 20.8px) */
   /* The steps a component or a tool sets --icon-size to, so a hint, a
      row's thumb and an empty state's icon land on the same few sizes
      instead of each picking its own. */
@@ -253,34 +348,22 @@
 
 }
 
-/* Laptop typography tier — the top-of-scale sizes are reserved for wide
-   screens; below 1440 the three heading roles step down one rung. */
-@media (max-width: 1439px) {
-  :root {
-    --headline-size:  var(--font-7xl);   /* 48px */
-    --title-size:     var(--font-5xl);   /* 36px */
-    --subline-size:   var(--font-l);     /* 20px */
-  }
-}
-
-/* Mobile typography tier — static rem values for the single-column range.
-   Tablet uses mobile typography because the layout is also single-column
-   at that width (see [data-grid] collapse at the same breakpoint).
-
-   --label-size is bumped from --font-2xs (12px) to --font-xs (14px) on
-   mobile — 12px is below the practitioner floor for body-adjacent text
-   and tap-target-adjacent labels. */
+/* Mobile typography tier: the single-column range. Tablet takes mobile
+   type because its layout is single-column too (see the [data-grid]
+   collapse at the same breakpoint). Body, eyebrow and label sizes, and
+   h4 to h6, hold at every width. */
 @media (max-width: 959px) {
   :root {
-    --headline-size:  var(--font-3xl);   /* 28px */
-    --title-size:     var(--font-2xl);   /* 24px */
-    --subline-size:   var(--font-l);     /* 20px */
-    --label-size:     var(--font-xs);    /* 14px (a11y floor) */
-
-    --text-size-xl:   var(--font-2xl);   /* 24px */
-    --text-size-l:    var(--font-l);     /* 20px */
-    /* --body-size/--text-size-m (16px) and --text-size-s/-xs (14px)
-       hold their size at every width */
+    /* type-names:start */
+    --headline-size:  var(--font-5xl);   /* Display/XL 36px */
+    --display-l-size: var(--font-4xl);   /* 32px */
+    --title-size:     var(--font-2xl);   /* Display/M 24px */
+    --heading-h1-size: var(--font-4xl);  /* 32px */
+    --heading-h2-size: var(--font-2xl);  /* 24px */
+    --heading-h3-size: var(--font-xl);   /* 22px */
+    --text-size-xl:   var(--font-2xl);   /* Body/2XL 24px */
+    --subline-size:   var(--font-l);     /* Body/XL 20px */
+    /* type-names:end */
   }
 }
 
@@ -321,13 +404,6 @@
   --neutral-950: #141414;
   --neutral-990: #0a0a0a;
 
-  /* -- Warm -- */
-  /* The warm off-whites dark mode sets its text in. Three steps, named on the
-     neutral scale's numbering so they line up with it. */
-  --warm-50: #f0eeeb;
-  --warm-100: #e8e6e3;
-  --warm-400: #a8a5a2;
-
   /* -- Black & White Alpha Tokens -- */
   --black: #000000;
   --black-alpha-3: #00000008;
@@ -338,10 +414,13 @@
   --black-alpha-20: #00000033;
   --black-alpha-30: #0000004d;
   --black-alpha-40: #00000066;
+  --black-alpha-45: #00000073;
   --black-alpha-50: #00000080;
   --black-alpha-60: #00000099;
   --black-alpha-70: #000000b3;
+  --black-alpha-75: #000000bf;
   --black-alpha-80: #000000cc;
+  --black-alpha-85: #000000d9;
   --black-alpha-90: #000000e6;
   --black-alpha-95: #000000f2;
 
@@ -360,7 +439,9 @@
   --white-alpha-50: #ffffff80;
   --white-alpha-60: #ffffff99;
   --white-alpha-70: #ffffffb3;
+  --white-alpha-75: #ffffffbf;
   --white-alpha-80: #ffffffcc;
+  --white-alpha-85: #ffffffd9;
   --white-alpha-90: #ffffffe6;
   --white-alpha-95: #fffffff2;
 
@@ -425,7 +506,7 @@
   --bg-faded-7: var(--black-alpha-7);
   --bg-faded-10: var(--black-alpha-10);
   --bg-faded-15: var(--black-alpha-15);
-  --background-modal: rgba(0, 0, 0, 0.75);
+  --background-modal: var(--black-alpha-75);
   --background-sidebar: var(--background-primary);
   --background-top-nav: var(--background-primary);
 
@@ -466,7 +547,8 @@
   --input-text: var(--text-plain);
   /* The select's closed-state caret. A data URI cannot read a custom
      property, so each theme carries its own artwork. Light keeps the
-     original #666; dark is --warm-400, its --text-secondary. */
+     original #666; dark is #a3a3a3, its --text-secondary (--neutral-300). A brand
+     that re-points its dark text re-points this with it. */
   --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E");
   --input-placeholder: var(--text-faded);
   --input-focus: var(--text-primary);
@@ -574,7 +656,7 @@
      this token, so the two can never drift apart. */
   --field-height-s: 2.25rem;
   --field-height-l: var(--5xl);
-  --field-font: var(--body-size);
+  --field-font: var(--body-m-size);
   --field-padding-x: var(--space-l);
   --field-padding-y: var(--space-m);
   --field-icon-size: 1.25rem;
@@ -685,9 +767,9 @@
 
 [data-theme="dark"] {
   /* -- Text -- */
-  --text-primary: var(--warm-100);
-  --text-secondary: var(--warm-400);
-  --text-plain: var(--warm-50);
+  --text-primary: var(--neutral-100);
+  --text-secondary: var(--neutral-300);
+  --text-plain: var(--neutral-50);
   /* a11y: 0.5 → ~5.0:1 on --neutral-900; 0.45 was 4.4:1, marginal for AA */
   --text-faded: var(--white-alpha-50);
   --text-accent: var(--yellow);
@@ -713,7 +795,7 @@
   --bg-faded-15: var(--white-alpha-15);
 
   /* -- Border -- */
-  --border-primary: var(--warm-100);
+  --border-primary: var(--text-primary);
   --border-secondary: var(--neutral-750);
   --border-faded: var(--white-alpha-20);
   /* Lighter than the light-theme value, not darker — contrast runs the other
@@ -739,14 +821,14 @@
   /* -- Form -- */
   --input-border: var(--neutral-750);
   --input-background: var(--white-alpha-8);
-  --input-text: var(--warm-50);
-  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a5a2' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E"); /* --warm-400 */
+  --input-text: var(--text-plain);
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a3a3a3' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E"); /* --neutral-300, the dark --text-secondary */
   --input-placeholder: var(--text-faded);
   --input-focus: var(--text-primary);
   --input-disabled-bg: var(--white-alpha-6);
   --input-disabled-text: var(--white-alpha-30);
   --checkbox-background: var(--neutral-750);
-  --checkbox-selected: var(--warm-100);
+  --checkbox-selected: var(--text-primary);
   --checkbox-border: var(--neutral-650);
   --checkbox-checkmark: var(--neutral-925);
   --check-mark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 12 10 18 20 6'/%3E%3C/svg%3E");
@@ -773,9 +855,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --text-primary: var(--warm-100);
-    --text-secondary: var(--warm-400);
-    --text-plain: var(--warm-50);
+    --text-primary: var(--neutral-100);
+    --text-secondary: var(--neutral-300);
+    --text-plain: var(--neutral-50);
     --text-faded: var(--white-alpha-50); /* AA — see [data-theme="dark"] above */
     --text-accent: var(--yellow);
     --text-link: var(--text-accent);
@@ -798,7 +880,7 @@
     --bg-faded-10: var(--white-alpha-10);
     --bg-faded-15: var(--white-alpha-15);
 
-    --border-primary: var(--warm-100);
+    --border-primary: var(--text-primary);
     --border-secondary: var(--neutral-750);
     --border-faded: var(--white-alpha-20);
     --border-control: var(--neutral-400);
@@ -815,14 +897,14 @@
 
     --input-border: var(--neutral-750);
     --input-background: var(--white-alpha-8);
-    --input-text: var(--warm-50);
-    --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a5a2' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E"); /* --warm-400 */
+    --input-text: var(--text-plain);
+    --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a3a3a3' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E"); /* --neutral-300, the dark --text-secondary */
     --input-placeholder: var(--text-faded);
     --input-focus: var(--text-primary);
     --input-disabled-bg: var(--white-alpha-6);
     --input-disabled-text: var(--white-alpha-30);
     --checkbox-background: var(--neutral-750);
-    --checkbox-selected: var(--warm-100);
+    --checkbox-selected: var(--text-primary);
     --checkbox-border: var(--neutral-650);
     --checkbox-checkmark: var(--neutral-925);
     --check-mark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 12 10 18 20 6'/%3E%3C/svg%3E");
@@ -1166,19 +1248,23 @@
   --space-13xl: var(--13xl); /* 120px */
   --space-14xl: var(--14xl); /* 160px */
 
-  /* -- Container widths -- */
-  --container-xs: 480px;
-  --container-s: 640px;
-  --container-m: 960px;
-  --container-l: 1200px;
-  --container-xl: 1440px;
-
   /* -- Max-widths -- */
   --max-width-xs: 480px;
   --max-width-s: 640px;
   --max-width-m: 960px;
   --max-width-l: 1200px;
   --max-width-xl: 1440px;
+  /* Named by its value: it sits between two steps, off the t-shirt scale. */
+  --max-width-1080: 1080px;
+
+  /* -- Container widths -- */
+  /* The same five widths under their older name. Each reads its max-width
+     step, so the scale is set once; re-point one here to part them. */
+  --container-xs: var(--max-width-xs);
+  --container-s: var(--max-width-s);
+  --container-m: var(--max-width-m);
+  --container-l: var(--max-width-l);
+  --container-xl: var(--max-width-xl);
 
   /* Image widths — a separate, smaller scale on purpose. The two above size
      page shells; an image in prose sits inside one, so a shell step is the
@@ -1230,6 +1316,8 @@
   --focus-reach: calc(var(--focus-width) + var(--focus-offset) + var(--border-s));
 
   /* -- Border width tokens -- */
+  --border-none: 0rem; /* with its unit: a bare 0 is a number inside calc(), and the sum goes invalid */
+  --border-xs: 0.03125rem; /* 0.5px */
   --border-s: 0.0625rem;   /* 1px */
   --border-m: 0.09375rem;  /* 1.5px */
   --border-l: 0.1875rem;   /* 3px */
@@ -1241,11 +1329,18 @@
 
   /* -- Border radius tokens -- */
   /* The scale. Components never read a step directly; they read a role. */
+  --radius-none: 0px; /* with its unit, for the same reason as --border-none */
+  --radius-2xs: 2px;
   --radius-xs: 4px;
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;
   --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-3xl: 40px;
+  --radius-4xl: 48px;
+  --radius-5xl: 56px;
+  --radius-6xl: 64px;
   --radius-full: 999px; /* a capsule or circle: outside the scale, never multiplied */
 
   /* The switch. 1 draws every stylistic corner at its designed size, 0 squares
@@ -1448,6 +1543,22 @@
   /* 16px */
   --motion-element-scale-from: 0.9;
   --motion-element-blur-from: 10px;
+
+  /* The colours a sweep (data-bd-text="sweep") passes through, first
+     character to last, before each settles to the text colour. A brand
+     sets its own stops in theme.css, and a section can set its own; the
+     engine ships none, so a sweep here is a blur and fade. Any colour
+     format; each stop should reach 3:1 against the page in both themes. */
+  --motion-element-sweep-colors: initial;
+  /* A sweep's characters arrive over the first duration and hold their
+     colour over the second, longer one, so the colour reads before it
+     settles to ink. */
+  --motion-element-sweep-duration: var(--duration-l);
+  /* 1000ms */
+  --motion-element-sweep-color-duration: var(--duration-xl);
+  /* 1200ms */
+  /* A sweep starts softer than a blur-in entrance. */
+  --motion-element-sweep-blur-from: 7px;
 
   --motion-element-exit-duration: var(--duration-s);
   /* 400ms */
@@ -2002,38 +2113,107 @@ font-family: var(--font-secondary);
   font-size: var(--font-10xl);
 }
 
-/* -- Text size utilities -- */
-/* Each class consumes its matching --text-size-* token (defined in :root). */
-/* xs stays fixed at the a11y floor; m reuses --body-size for clean reset.  */
+/* -- Type role classes --
+   One class per Figma text style, each reading its role's four tokens
+   (section 1). Display is for hero and opening type; Body is running text
+   and the sizes around it. A weight version (Body/M Semibold) is the body
+   class plus a weight utility. h1 to h6, the eyebrow and the label have
+   their own rules below. */
+.display-xl {
+  font-family: var(--heading-family);
+  font-size: var(--display-xl-size);
+  font-weight: var(--display-xl-weight);
+  line-height: var(--display-xl-leading);
+  letter-spacing: var(--display-xl-tracking);
+}
 
-/* Two spellings, one scale. The long forms were the published API in
-   `classes.md` and were never defined here, so every one of them — 80 across
-   the repo, including generated pages and the docs' own demos — silently did
-   nothing. Aliasing them onto the short forms is what makes the documented
-   names true without minting a second scale that would differ from this one at
-   three of its five steps. The short forms stay: they have 129 working
-   consumers and are what the CSS has always meant. */
+.display-l {
+  font-family: var(--heading-family);
+  font-size: var(--display-l-size);
+  font-weight: var(--display-l-weight);
+  line-height: var(--display-l-leading);
+  letter-spacing: var(--display-l-tracking);
+}
+
+.display-m {
+  font-family: var(--heading-family);
+  font-size: var(--display-m-size);
+  font-weight: var(--display-m-weight);
+  line-height: var(--display-m-leading);
+  letter-spacing: var(--display-m-tracking);
+}
+
+.body-2xl {
+  font-size: var(--body-2xl-size);
+  font-weight: var(--body-2xl-weight);
+  line-height: var(--body-2xl-leading);
+  letter-spacing: var(--body-2xl-tracking);
+}
+
+.body-xl {
+  font-size: var(--body-xl-size);
+  font-weight: var(--body-xl-weight);
+  line-height: var(--body-xl-leading);
+  letter-spacing: var(--body-xl-tracking);
+}
+
+.body-l {
+  font-size: var(--body-l-size);
+  font-weight: var(--body-l-weight);
+  line-height: var(--body-l-leading);
+  letter-spacing: var(--body-l-tracking);
+}
+
+.body-m {
+  font-size: var(--body-m-size);
+  font-weight: var(--body-m-weight);
+  line-height: var(--body-m-leading);
+  letter-spacing: var(--body-m-tracking);
+}
+
+.body-s {
+  font-size: var(--body-s-size);
+  font-weight: var(--body-s-weight);
+  line-height: var(--body-s-leading);
+  letter-spacing: var(--body-s-tracking);
+}
+
+.body-2xs {
+  font-size: var(--body-2xs-size);
+  font-weight: var(--body-2xs-weight);
+  line-height: var(--body-2xs-leading);
+  letter-spacing: var(--body-2xs-tracking);
+}
+
+/* type-names:start
+   -- Deprecated text size classes, removed in 10.0.0 --
+   The 8.x classes. Each reads its role's size, which reads the 8.x token, so
+   a theme that sets either name moves the class; .text-size-xs keeps its own
+   token, the one 8.x name with no role of its own. They set size and line
+   height only, as they always did: weight and tracking stay whatever the
+   element inherits. Each keeps its value, so .text-size-xl is 28px
+   (Body/2XL), never 24px (Body/XL). */
 .text-size-xl,
 .text-size-xlarge {
-  font-size: var(--text-size-xl);
+  font-size: var(--body-2xl-size);
   line-height: var(--line-height-m);
 }
 
 .text-size-l,
 .text-size-large {
-  font-size: var(--text-size-l);
+  font-size: var(--body-l-size);
   line-height: var(--line-height-l);
 }
 
 .text-size-m,
 .text-size-medium {
-  font-size: var(--text-size-m);
-  line-height: var(--body-leading);
+  font-size: var(--body-m-size);
+  line-height: var(--body-m-leading);
 }
 
 .text-size-s,
 .text-size-small {
-  font-size: var(--text-size-s);
+  font-size: var(--body-s-size);
   line-height: var(--line-height-xl);
 }
 
@@ -2042,6 +2222,7 @@ font-family: var(--font-secondary);
   font-size: var(--text-size-xs);
   line-height: var(--line-height-xl);
 }
+/* type-names:end */
 
 /* -- Text wrap utilities -- */
 [data-text-wrap="balance"] {
@@ -2068,43 +2249,39 @@ font-family: var(--font-secondary);
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
 /* -- Eyebrow text --
- * The label role in uppercase: 12px from 960px up, 14px below, medium
- * weight. It reads the --label-* tokens, so it sits quietly above a 20px
- * card title instead of competing with it, and a theme retunes eyebrows and
- * labels together. */
+ * Small capitals above a heading, and meta rows: the Eyebrow style, 12px at
+ * every width, medium weight. It sits quietly above a 20px card title
+ * instead of competing with it. Until 9.0.0 it read --label-*; that name
+ * now belongs to the field label. */
 .eyebrow {
-  font-size: var(--label-size);
-  line-height: var(--label-leading);
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
+  font-size: var(--eyebrow-size);
+  line-height: var(--eyebrow-leading);
+  font-weight: var(--eyebrow-weight);
+  letter-spacing: var(--eyebrow-tracking);
   text-transform: uppercase;
 }
 
 /* -- Label text --
- * The form label's look as a class, for the places something should read as
- * a label but is not a <label> — a heading over a column of links, a caption
- * above a control group. Quieter than .eyebrow, which shouts in uppercase
- * and belongs above a section heading.
+ * The Label style as a class, for something that names a field or a group
+ * but is not a <label>: a heading over a column of links, a caption above a
+ * control group. Quieter than .eyebrow, which shouts in uppercase.
  *
  * It resets more than it sets, and that is the point: the element this lands
- * on is usually a heading, and h1–h6 carry a title family, -0.04em tracking
- * and 24px/16px margins that would otherwise survive underneath. A class
- * that says "this reads as a label" has to actually win, or it only changes
- * the size and leaves the rest of the heading showing through.
+ * on is usually a heading, and h1 to h6 carry the heading family, negative
+ * tracking and 24px/16px margins that would otherwise survive underneath.
  *
- * `display` is deliberately not set — that positions a label inside a form
+ * `display` is deliberately not set: that positions a label inside a form
  * row, and a class applied to an arbitrary element should not decide its
- * layout. Margin is different: it is not this class's margin, it is
- * inherited debris this class has to clear. .bar-label (section 41)
- * makes the same call.
+ * layout. Margin is different: it is inherited debris this class has to
+ * clear. .bar-label (section 41) makes the same call.
  */
 .label {
   margin: 0;
   font-family: var(--font-primary);
-  font-size: var(--font-s);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-m);
-  letter-spacing: normal;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-leading);
+  letter-spacing: var(--label-tracking);
   color: var(--text-primary);
 }
 
@@ -2331,7 +2508,7 @@ button.button {
 
 .button[data-icon-only] {
   --button-padding-x: var(--button-padding-y);
-  --icon-size: 1.3rem;
+  --icon-size: var(--icon-size-s); /* the root default, restored over the button's 0.9em */
   /* No text, so no leading to take back: the trim above would shrink it. */
   padding-block: var(--button-padding-y);
   min-width: var(--button-min-size);
@@ -2690,10 +2867,10 @@ body {
   margin: 0;
   font-family: var(--font-primary);
   color: var(--text-primary);
-  font-size: var(--body-size);
-  font-weight: var(--body-weight);
-  line-height: var(--body-leading);
-  letter-spacing: var(--body-tracking);
+  font-size: var(--body-m-size);
+  font-weight: var(--body-m-weight);
+  line-height: var(--body-m-leading);
+  letter-spacing: var(--body-m-tracking);
   background-color: var(--background-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -2701,21 +2878,19 @@ body {
 }
 
 /* -- Headings --
-   Shared base style for h1–h6: weight, tracking, margins, title family.
-   Sizes follow in the editorial scale below. */
+   Each level reads its Heading role (--heading-h1-* to --heading-h6-*,
+   section 1), which steps h1 to h3 down below 960px. For hero-scale type
+   use .display-xl, .display-l or .display-m rather than restyling the
+   elements. */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-  font-weight: 400;
-  letter-spacing: -0.03em;
   margin-top: var(--space-xl);
   margin-bottom: var(--space-l);
-  font-family: var(--title-family);
-  line-height: var(--line-height-m);
-
+  font-family: var(--heading-family);
 }
 
 /* An emphasised word in a heading takes the accent face (see --font-accent) */
@@ -2724,55 +2899,46 @@ h6 {
   font-style: var(--font-accent-style);
 }
 
-/* Editorial scale. Each level is a foundation --font-* primitive, stepped
-   at the 959px breakpoint rather than clamp() so type tracks browser zoom
-   and user font-size (WCAG 1.4.4). The ladder tops out at 36px — roughly
-   twice body — and lands on body size at h6, where weight rather than size
-   separates it from copy. That mirrors Material 3, Primer, Spectrum and
-   Apple: in-page headings sit at or below 2× body; anything larger is
-   display type. For hero-scale display type, set font-size to
-   --headline-size / --title-size on your own display class instead of
-   restyling the elements. */
 h1 {
-  font-size: var(--font-5xl);  /* 36px · 32px ≤959 */
+  font-size: var(--heading-h1-size);
+  font-weight: var(--heading-h1-weight);
+  line-height: var(--heading-h1-leading);
+  letter-spacing: var(--heading-h1-tracking);
 }
 
 h2 {
-  font-size: var(--font-3xl);  /* 28px · 24px ≤959 */
+  font-size: var(--heading-h2-size);
+  font-weight: var(--heading-h2-weight);
+  line-height: var(--heading-h2-leading);
+  letter-spacing: var(--heading-h2-tracking);
 }
 
 h3 {
-  font-size: var(--font-2xl);  /* 24px · 22px ≤959 */
+  font-size: var(--heading-h3-size);
+  font-weight: var(--heading-h3-weight);
+  line-height: var(--heading-h3-leading);
+  letter-spacing: var(--heading-h3-tracking);
 }
 
-/* h4 to h6 hold their size at every width. The ≤959px ladder above them
-   ends at 22px, so stepping h4 would land it on h5, and stepping h5 would
-   land it on h6 — two levels collapsing into one style on every phone. */
 h4 {
-  font-size: var(--font-l);    /* 20px at every width */
-  line-height: var(--line-height-l);
+  font-size: var(--heading-h4-size);
+  font-weight: var(--heading-h4-weight);
+  line-height: var(--heading-h4-leading);
+  letter-spacing: var(--heading-h4-tracking);
 }
 
-/* h5 and h6 sit within body range, so weight carries the hierarchy and
-   the negative tracking that suits large sizes is released. */
 h5 {
-  font-size: var(--font-m);    /* 18px at every width */
-  font-weight: var(--font-weight-semi-bold);
-  line-height: var(--line-height-l);
-  letter-spacing: 0;
+  font-size: var(--heading-h5-size);
+  font-weight: var(--heading-h5-weight);
+  line-height: var(--heading-h5-leading);
+  letter-spacing: var(--heading-h5-tracking);
 }
 
 h6 {
-  font-size: var(--font-s);    /* 16px at every width */
-  font-weight: var(--font-weight-semi-bold);
-  line-height: var(--line-height-l);
-  letter-spacing: 0;
-}
-
-@media (max-width: 959px) {
-  h1 { font-size: var(--font-4xl); }
-  h2 { font-size: var(--font-2xl); }
-  h3 { font-size: var(--font-xl); }
+  font-size: var(--heading-h6-size);
+  font-weight: var(--heading-h6-weight);
+  line-height: var(--heading-h6-leading);
+  letter-spacing: var(--heading-h6-tracking);
 }
 
 /* -- Paragraphs -- */
@@ -2929,7 +3095,7 @@ blockquote {
   /* border-left: var(--border-m) solid var(--border-secondary); */
   font-family: var(--font-editorial);
   color: var(--text-primary);
-  font-size: calc(var(--body-size) + 0.5rem);
+  font-size: calc(var(--body-m-size) + 0.5rem);
   font-style: italic;
   hanging-punctuation: first;
   text-wrap: balance;
@@ -3180,10 +3346,18 @@ a:not([href], .button) {
 /* -- Labels -- */
 label {
   display: block;
-  font-size: var(--font-s);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
   color: var(--text-primary);
   margin-bottom: var(--space-xs);
+}
+
+/* A field's label takes the Label style's line height and tracking. They
+   are not on the bare element: segmented controls, checks, toggles and
+   sliders are <label>s too, and keep the line height they inherit. */
+.form-group > label {
+  line-height: var(--label-leading);
+  letter-spacing: var(--label-tracking);
 }
 
 /* Caption: a quieter label for a dense panel of controls, regular weight
@@ -4078,9 +4252,8 @@ fieldset[data-size="small"] {
      field's small height with the block padding zeroed, and every form
      fills it (flex and grid children stretch), so the faded track, excluded
      from the bar's clamp because its labels did not fit, fits here. An icon
-     segment keeps its own inline padding, 8 + the 1.3rem icon + 8, and takes
-     the block padding from the token so it stretches to the small height
-     rather than overflowing it by the icon's extra 0.8px. */
+     segment keeps its own inline padding, 8 + the 20px icon + 8, and takes
+     the block padding from the token so it stretches to the small height. */
   --segmented-height: auto;
   --segmented-font: var(--font-s);
   --segmented-padding-y: var(--space-s);
@@ -4561,7 +4734,7 @@ fieldset[data-size="small"],
 }
 
 [data-theme="dark"] .form-toggle:not([data-variant="mono"]) input[type="checkbox"]:checked {
-  background-color: #e8e6e3;
+  background-color: var(--checkbox-selected);
 }
 
 [data-theme="dark"] .form-toggle:not([data-variant="mono"]) input[type="checkbox"]:checked::after {
@@ -4578,7 +4751,7 @@ fieldset[data-size="small"],
   }
 
   :root:not([data-theme]) .form-toggle:not([data-variant="mono"]) input[type="checkbox"]:checked {
-    background-color: #e8e6e3;
+    background-color: var(--checkbox-selected);
   }
 
   :root:not([data-theme]) .form-toggle:not([data-variant="mono"]) input[type="checkbox"]:checked::after {
@@ -4717,7 +4890,7 @@ fieldset[data-size="small"],
 .access-support-success p {
   margin: 0;
   max-width: var(--line-length-body);
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
   color: var(--text-secondary);
 }
 
@@ -5096,7 +5269,7 @@ summary {
   align-items: center;
   gap: var(--space-m);
   font-family: var(--font-primary);
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
   color: var(--text-primary);
   padding: var(--space-s) var(--space-m);
   cursor: pointer;
@@ -5136,7 +5309,7 @@ summary:focus-visible {
 details .disclosure-content {
   padding: var(--space-s) var(--space-m) var(--space-m) calc(0.5em + var(--space-s) + var(--space-m));
   font-family: var(--font-primary);
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
   line-height: var(--line-height-xl);
   color: var(--text-secondary);
 }
@@ -5289,7 +5462,7 @@ details .disclosure-content {
 
 .card-description {
   color: var(--text-secondary);
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
   margin-bottom: 0;
 
 }
@@ -5367,7 +5540,7 @@ details .disclosure-content {
   margin-block: 0;
   font-size: var(--font-2xl);
   line-height: var(--line-height-m);
-  letter-spacing: var(--title-tracking);
+  letter-spacing: var(--display-m-tracking);
   text-wrap: pretty;
 }
 
@@ -6103,7 +6276,7 @@ a[data-tooltip],
 /* -- Inline code -- */
 code {
   font-family: var(--font-quaternary);
-  font-size: calc(var(--body-size) - .2em);
+  font-size: calc(var(--body-m-size) - .2em);
   background-color: color-mix(in srgb, var(--text-primary), var(--alpha-5));
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--code-radius);
@@ -6118,7 +6291,7 @@ pre {
   padding: var(--space-l);
   overflow-x: auto;
   font-family: var(--font-quaternary);
-  font-size: calc(var(--body-size) - 2px);
+  font-size: calc(var(--body-m-size) - 2px);
   line-height: var(--line-height-xl);
 }
 
@@ -6256,6 +6429,7 @@ figure[data-width] {
 
 /* -- Ratio. object-fit: cover on the base is what crops rather than stretches
       once a ratio is forced; with no ratio it is inert. -- */
+.img[data-ratio="4x5"]  { --img-ratio: 4 / 5; }
 .img[data-ratio="1x1"]  { --img-ratio: 1 / 1; }
 .img[data-ratio="3x2"]  { --img-ratio: 3 / 2; }
 .img[data-ratio="4x3"]  { --img-ratio: 4 / 3; }
@@ -6345,6 +6519,121 @@ figure[data-float="right"] { margin-block: 0 var(--space-s); }
   :is(.img, figure)[data-float]:not([data-width]) { --img-width-default: 100%; }
 }
 
+/* -- Missing image. What a design-system image shows when its file fails to
+      load: missing-image.js hides the <img> and puts this box in its place.
+      The box carries the image's layout classes (.img, .card-image, a
+      gallery tile) and its data-width, -ratio, -float, -frame and -align, so
+      it takes the same width, ratio, float and frame the picture would have.
+      It is drawn by the media tokens (the shared media frame), so a brand
+      that rounds or removes its frame gets the same here with no setting.
+      Its content steps with the box's own width, measured by a container
+      query, never the screen's: a thumbnail shows the icon alone, a small
+      box adds "Image missing", a medium one the alt text, a large one both.
+      Design: Website file, page "Missing image", R02 (signed off
+      2026-12-10). -- */
+.img-missing {
+  container-type: inline-size;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  /* safe: a thin box (21x9 at thumbnail width) clips its content at the
+     bottom only, never off the top. */
+  justify-content: safe center;
+  gap: var(--space-s);
+  /* Inline-size containment gives the box no width of its own, so it needs
+     a parent with a width: in a shrink-to-fit one (inline-block,
+     fit-content, an auto table cell) it shrinks to its padding. Every
+     design-system image is a block in a sized parent; the limit is in the
+     Image docs. */
+  width: 100%;
+  height: auto;
+  /* The ratio comes from the image's data-ratio (through .img), else from
+     its width and height attributes (set inline by the script), else 4:3.
+     No overflow: hidden, so enlarged text grows the box rather than being
+     cut off; the alt clips itself. */
+  aspect-ratio: var(--img-ratio, var(--img-missing-ratio, 4 / 3));
+  padding: var(--space-l);
+  background-color: var(--media-ground);
+  border: var(--media-border-width) solid var(--media-border-color);
+  border-radius: var(--media-radius);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Element and class, so it outranks any single-class rule that loads later
+   and sets display: block (a gallery tile, a site's own image class), which
+   would stack the content at the top. Only display: the rest stays at single
+   class weight so a gallery tile keeps its own ratio. */
+div.img-missing {
+  display: flex;
+}
+
+/* The failed image itself. An attribute and a type, so it outranks the
+   single-class rules that give .img, .card-image and a gallery tile
+   display: block; the UA's [hidden] would lose to them. A data attribute,
+   not .is-error: it is the script's own marker, and an author's .is-error
+   on an image must not be hidden or un-hidden by it. */
+img[data-missing-image] {
+  display: none;
+}
+
+/* The icon stands alone, so no trim. The thumbnail size is the default;
+   the container queries below step it up. */
+.img-missing .svg-icn {
+  --icon-trim: 0;
+  --icon-size: var(--icon-size-m);
+  flex-shrink: 0;
+}
+
+.img-missing-alt,
+.img-missing-label {
+  display: none;
+  max-width: var(--max-width-xs);
+  margin: 0;
+  font-size: var(--body-s-size);
+  line-height: var(--body-m-leading);
+}
+
+/* Two lines at most. The full alt stays on the box for assistive tech. */
+.img-missing-alt {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The queries measure the content box, inside --space-l (16px) of padding
+   each side, so each step is the box width less 32px: 160, 320 and 640px
+   boxes, as designed. */
+@container (min-width: 128px) {
+  .img-missing .svg-icn { --icon-size: var(--icon-size-l); }
+  .img-missing-label { display: block; }
+}
+
+@container (min-width: 288px) {
+  .img-missing .svg-icn { --icon-size: var(--icon-size-xl); }
+  .img-missing-alt { display: -webkit-box; }
+  /* With alt text to show, the alt says what is missing; the label waits
+     for the large size. */
+  .img-missing-alt ~ .img-missing-label { display: none; }
+}
+
+@container (min-width: 608px) {
+  .img-missing .svg-icn { --icon-size: var(--icon-size-2xl); }
+  .img-missing-alt { font-size: var(--body-m-size); }
+  .img-missing-alt ~ .img-missing-label { display: block; }
+}
+
+/* Forced colours repaint the ground as Canvas, and a frame set to none, a
+   card's image or a brand's --media-border-width: 0 leaves no edge. An
+   outline keeps the box's shape without touching the layout. */
+@media (forced-colors: active) {
+  .img-missing {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
 /* The .img-16x9 family of combo classes was deleted on 2026-09-23 and every
    usage migrated to data-ratio. They had briefly coexisted, both setting
    --img-ratio so the attribute would win; two spellings for one axis is the
@@ -6397,7 +6686,7 @@ figure[data-float="right"] { margin-block: 0 var(--space-s); }
   width: fit-content;
   max-width: 100%;
   /* font-variant: tabular-nums; */
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
   margin-bottom: var(--space-2xl);
 }
 
@@ -6520,10 +6809,10 @@ td .svg-icn {
    .divider--labelled; drops the leading line and reads the label role, so a
    theme retunes it with every other eyebrow. */
 .divider--eyebrow {
-  font-size: var(--label-size);
-  line-height: var(--label-leading);
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
+  font-size: var(--eyebrow-size);
+  line-height: var(--eyebrow-leading);
+  font-weight: var(--eyebrow-weight);
+  letter-spacing: var(--eyebrow-tracking);
   text-transform: uppercase;
 }
 
@@ -9290,10 +9579,10 @@ fieldset[data-size="small"] {
    independently of the utility. */
 .book-shelf-title,
 .book-contents-title {
-  font-size: var(--label-size);
-  line-height: var(--label-leading);
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
+  font-size: var(--eyebrow-size);
+  line-height: var(--eyebrow-leading);
+  font-weight: var(--eyebrow-weight);
+  letter-spacing: var(--eyebrow-tracking);
   text-transform: uppercase;
 }
 
@@ -9472,7 +9761,7 @@ fieldset[data-size="small"] {
 .book-cover-title {
   margin: 0;
   font-size: var(--book-cover-title-size);
-  line-height: var(--title-leading);
+  line-height: var(--line-height-m); /* 1.2, not Display/M's 1.15 */
   font-weight: var(--font-weight-regular);
   /* One long word wraps inside a narrow cover instead of running past its
      edge, as .section-header-title does. */
@@ -9487,7 +9776,7 @@ fieldset[data-size="small"] {
 
 .book-cover-description {
   color: var(--text-secondary);
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
   margin-bottom: 0;
 }
 
@@ -9857,8 +10146,8 @@ fieldset[data-size="small"] {
 .book-contents-item-title {
   margin: 0;
   font-size: var(--book-contents-item-title-size);
-  line-height: var(--title-leading);
-  font-weight: var(--title-weight);
+  line-height: var(--line-height-m); /* 1.2, not Display/M's 1.15 */
+  font-weight: var(--display-m-weight);
 }
 
 /* Same reason as the cover title: a class that sets its own size has to
@@ -9872,7 +10161,7 @@ fieldset[data-size="small"] {
 .book-contents-item-description {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--body-size);
+  font-size: var(--body-m-size);
 }
 
 .book-contents-item-trailing .svg-icn {
@@ -10101,11 +10390,11 @@ details.book-contents-item[open] > summary .book-contents-item-trailing .svg-icn
 }
 
 .page-nav-section {
-  font-size: var(--font-2xs);
+  font-size: var(--eyebrow-size);
+  font-weight: var(--eyebrow-weight);
+  letter-spacing: var(--eyebrow-tracking);
   color: var(--text-faded);
   text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-m);
-  font-weight: var(--font-weight-medium);
 }
 
 /* Sized here rather than inherited from a heading element: the title labels
@@ -10115,8 +10404,8 @@ details.book-contents-item[open] > summary .book-contents-item-trailing .svg-icn
   font-family: var(--font-primary);
   font-size: var(--page-nav-title-size);
   font-weight: var(--font-weight-regular);
-  letter-spacing: var(--title-tracking);
-  line-height: var(--title-leading);
+  letter-spacing: var(--display-m-tracking);
+  line-height: var(--line-height-m); /* 1.2, not Display/M's 1.15 */
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -11410,7 +11699,7 @@ section[id] {
   --page-header-min-height-large: clamp(24rem, 60vh, 40rem);
   /* Applied to the media wrapper, so it costs nothing on a header without one.
      Set to transparent for a light image carrying its own contrast. */
-  --page-header-scrim: rgba(0, 0, 0, 0.45);
+  --page-header-scrim: var(--black-alpha-45);
   /* Fixed light, not --text-inverted: the scrim is dark in both themes, so a
      token that flips with the theme would fail contrast in one of them. */
   --page-header-color-on-media: var(--off-white);
@@ -11420,12 +11709,12 @@ section[id] {
   /* The subtitle is a line of prose, so it gets a reading measure rather than
      the container's full width. */
   --page-header-subtitle-max-width: var(--max-width-s);
-  /* Display size for the page's one title: 48px, above the h1 element
-     default (36px) by design, so the title outranks every in-body heading.
-     Set here rather than inherited so the title can be an <h1> on a page
-     and an <h2> in a demo without changing size — see the note on
+  /* The page's one title is Display/L: 48px, 32px below 960px, above the
+     h1 element (36px) by design, so the title outranks every in-body
+     heading. Set here rather than inherited so the title can be an <h1> on
+     a page and an <h2> in a demo without changing size; see the note on
      .page-header-title. */
-  --page-header-title-size: var(--font-7xl);
+  --page-header-title-size: var(--display-l-size);
   /* An os-illustration beside the title: the gap between text and art, and
      a cap on the art so the header never takes over a short laptop screen. */
   --page-header-illustration-gap: var(--space-2xl);
@@ -11558,7 +11847,9 @@ section[id] {
    not a size decision. Same reasoning as .book-cover-title (section 37). */
 .page-header-title {
   font-size: var(--page-header-title-size);
-  line-height: var(--line-height-m);
+  font-weight: var(--display-l-weight);
+  line-height: var(--display-l-leading);
+  letter-spacing: var(--display-l-tracking);
 }
 
 .page-header-subtitle {
@@ -11690,15 +11981,9 @@ section[id] {
 }
 
 /* -- Narrow viewports --
-   The title steps with the heading scale at 959px, the same breakpoint h1
-   uses; padding steps later, at 767px. The heights are already clamped, so
+   The title steps with Display/L at 959px (section 1); padding steps later,
+   at 767px. The heights are already clamped, so
    shrinking them again here would double-count. */
-@media (max-width: 959px) {
-  .page-header {
-    --page-header-title-size: var(--font-5xl);
-  }
-}
-
 @media (max-width: 767px) {
   .page-header {
     --page-header-padding-y: var(--section-m);
@@ -12634,9 +12919,9 @@ section[id] {
   --app-nav-color-hover: var(--text-primary);
   --app-nav-color-current: var(--text-accent);
   --app-nav-icon-size: 1.5rem; /* 24px */
-  /* --label-size steps 12px → 14px below 960px, so the touch bar gets the
-     tap-adjacent label floor and the desktop rail keeps 12px. */
-  --app-nav-label-size: var(--label-size);
+  /* The Eyebrow size, 12px at every width since 9.0.0 (it was 14px on
+     phones). */
+  --app-nav-label-size: var(--eyebrow-size);
   --app-nav-badge-size: 1.125rem; /* 18px — holds one digit round, two snug */
   --app-nav-badge-font-size: var(--font-3xs);
   --app-nav-badge-background: var(--status-danger);

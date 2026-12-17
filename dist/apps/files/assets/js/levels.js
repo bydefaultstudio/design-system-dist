@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   var API = '/api/people/levels';
 
   // The site's levels (window.bdRoles from nav.js, highest first): public,
@@ -73,7 +73,7 @@
     staged: function (n) { return (n === 1 ? '1 change staged.' : n + ' changes staged.') + ' Nobody\u2019s access changes until you apply it.'; },
     waitingDeploy: function (n) { return (n === 1 ? '1 applied change goes' : n + ' applied changes go') + ' live at the next deploy of the site.'; },
     waitingBuild: function (n, at) { return (n === 1 ? '1 applied change goes' : n + ' applied changes go') + ' live when the build asked for at ' + at + ' finishes.'; },
-    notReading: 'The live build did not read these settings, so applied changes are not on the site, raises included. A developer needs to rebuild with LEVELS_FROM_D1=1.',
+    notReading: 'Changes you apply here aren\u2019t live yet. This site isn\u2019t set up to read them, so everyone keeps their current access. The studio needs to finish the Page levels setup.',
     waitingAsk: function (n) { return (n === 1 ? '1 applied change waits' : n + ' applied changes wait') + ' for a build.'; },
     whenBuild: 'They go live when the build this asks for finishes. Until then everyone keeps their current access.',
     whenDeploy: 'They go live at the next deploy of the site. Until then everyone keeps their current access.',
@@ -254,7 +254,7 @@
       'aria-controls': bodyId,
       'aria-label': sec.label + ', ' + COPY.pages(sec.pagesCount),
       'data-focus-key': 'expand|' + sec.folder
-    }, [caret(), el('span', { class: 'levels-section-name', text: sec.label }), el('span', { class: 'text-size-s text-secondary', text: COPY.pages(sec.pagesCount) })]);
+    }, [caret(), el('span', { class: 'levels-section-name', text: sec.label }), el('span', { class: 'body-s text-secondary', text: COPY.pages(sec.pagesCount) })]);
     expand.addEventListener('click', function onExpand() { toggleSection(sec.folder, expand); });
     header.appendChild(el('h3', { class: 'levels-heading' }, [expand]));
 
@@ -266,7 +266,7 @@
         stage('section', sec.folder, level, 'The ' + sec.label + ' floor staged at ' + LEVEL_LABELS[level] + '.');
       }));
     } else {
-      control.appendChild(el('span', { class: 'text-size-s text-secondary', text: LEVEL_LABELS[sec.level] + '. Only an owner changes it.' }));
+      control.appendChild(el('span', { class: 'body-s text-secondary', text: LEVEL_LABELS[sec.level] + '. Only an owner changes it.' }));
     }
     var badge = stateBadge(sec.state, badgeId);
     if (badge) control.appendChild(badge);
@@ -282,9 +282,9 @@
 
     var body = el('div', { class: 'levels-section-body', id: bodyId });
     body.hidden = !open;
-    if (lowest) body.appendChild(el('p', { class: 'text-size-s text-secondary', text: COPY.ownerFloor }));
+    if (lowest) body.appendChild(el('p', { class: 'body-s text-secondary', text: COPY.ownerFloor }));
     sec.pages.forEach(function addPage(page) { body.appendChild(pageRow(sec, page)); });
-    if (sec.ownerPages > 0) body.appendChild(el('p', { class: 'text-size-s text-secondary', text: COPY.ownerPages(sec.ownerPages) }));
+    if (sec.ownerPages > 0) body.appendChild(el('p', { class: 'body-s text-secondary', text: COPY.ownerPages(sec.ownerPages) }));
     wrap.appendChild(body);
     return wrap;
   }
@@ -302,7 +302,7 @@
     retry.hidden = !(data.waiting && build.configured && build.canRetry);
     if (!data.waiting) return;
     // A build asked for since the live one read D1 is news first; then a live
-    // build that never read the settings, which a developer has to fix.
+    // build that never read the settings, which the studio has to fix.
     var text = build.configured && build.askedAt ? COPY.waitingBuild(data.waiting, clockTime(build.askedAt))
       : build.readsSettings === false ? COPY.notReading
         : !build.configured ? COPY.waitingDeploy(data.waiting)

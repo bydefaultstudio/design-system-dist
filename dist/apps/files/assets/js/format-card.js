@@ -125,7 +125,7 @@
     panel.setAttribute('data-variant', 'panel');
     panel.tabIndex = -1;
     var note = document.createElement('p');
-    note.className = 'text-size-s';
+    note.className = 'body-s';
     note.textContent = LAYER_INFO[id];
     panel.appendChild(note);
     dropdown.appendChild(button);

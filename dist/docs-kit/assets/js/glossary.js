@@ -34,9 +34,10 @@
  *
  * Art strip. A term with a drawing carries its hue on the card
  * (data-glossary-art). The drawer paints its strip in that hue as it opens,
- * so the height is held from the first frame, and the drawing arrives with
- * the article, lifted from the entry page's own .glossary-art. A term with
- * no drawing keeps the strip hidden, and the drawer is as it was.
+ * so the height is held from the first frame. With card thumbnails on, the
+ * drawing is copied from the card at once; otherwise it arrives with the
+ * article, lifted from the entry page's own .glossary-art. A term with no
+ * drawing keeps the strip hidden, and the drawer is as it was.
  *
  * URL. ?topic= and ?term= are written with replaceState, never pushState,
  * handing history.state straight back: Barba keeps its whole history model
@@ -57,7 +58,9 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.4.1';
+  var VERSION = '2.6.0';
+  // A hung entry load gives up after this, so the skeleton never pulses on
+  var ENTRY_TIMEOUT_MS = 15000;
 
   var FILTER_DEBOUNCE_MS = 100;
 
@@ -507,6 +510,26 @@
     afterClose = null;
   }
 
+  // Skeleton lines in the entry's shape while it loads (design-system.css,
+  // Skeleton), hidden from a screen reader, which hears the words through
+  // the drawer's status line instead. showEntry or the failure message
+  // replaces them, and a load that hangs gives up (ENTRY_TIMEOUT_MS), so
+  // they never outlive the wait.
+  function showDrawerSkeleton() {
+    var lines = document.createElement('div');
+
+    lines.className = 'glossary-drawer-skeleton';
+    lines.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 4; i += 1) {
+      var line = document.createElement('span');
+
+      line.className = 'skeleton-line';
+      lines.appendChild(line);
+    }
+    els.drawerContent.replaceChildren(lines);
+    announce('Loading the full entry…');
+  }
+
   // Set Drawer Message
   // The text shows in the sheet and goes to the status region, which is the
   // only thing announced: the article itself is never a live region, or a
@@ -605,6 +628,7 @@
     els.drawerLede.textContent = description ? description.textContent : '';
     showTopics(item.topics);
     showArt(item.el.getAttribute('data-glossary-art'));
+    showCardArt(item.el);
     els.drawerBody.scrollTop = 0;
 
     afterClose = null;
@@ -672,6 +696,29 @@
     }
   }
 
+  // Show Card Art
+  // With card thumbnails on, the card usually holds the drawing already
+  // (os-illustration.js loads it as the card nears the screen), so the drawer
+  // takes a copy with ids of its own and reads as open at once. A card whose
+  // drawing has not arrived leaves the strip to the entry, as before.
+  function showCardArt(card) {
+    if (els.drawerArt.hidden || !window.bdOsIllustrationCopy) {
+      return;
+    }
+
+    var copy = window.bdOsIllustrationCopy(card.querySelector('.glossary-card-art'));
+
+    if (!copy) {
+      return;
+    }
+
+    els.drawerArt.appendChild(copy);
+
+    if (window.initOsIllustration) {
+      window.initOsIllustration(els.drawerArt);
+    }
+  }
+
   // Load Entry
   function loadEntry(slug, href) {
     var token = (loadToken += 1);
@@ -682,9 +729,19 @@
     }
 
     els.drawerContent.setAttribute('aria-busy', 'true');
-    setDrawerMessage('Loading the full entry…', false);
+    showDrawerSkeleton();
 
-    fetch(href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+    var options = { credentials: 'same-origin', headers: { Accept: 'text/html' } };
+    var timer = null;
+
+    if (typeof AbortController === 'function') {
+      var controller = new AbortController();
+
+      options.signal = controller.signal;
+      timer = setTimeout(function abortEntry() { controller.abort(); }, ENTRY_TIMEOUT_MS);
+    }
+
+    fetch(href, options)
       .then(function readEntry(response) {
         if (!response.ok) {
           var error = new Error('HTTP ' + response.status);
@@ -695,6 +752,8 @@
         return response.text();
       })
       .then(function parseEntry(html) {
+        // Cleared once the body is in, so a body that stalls still gives up
+        clearTimeout(timer);
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var article = doc.querySelector('main article');
 
@@ -714,6 +773,7 @@
         }
       })
       .catch(function failEntry(error) {
+        clearTimeout(timer);
         if (token !== loadToken) {
           return;
         }
@@ -830,7 +890,15 @@
     els.drawerContent.removeAttribute('aria-busy');
 
     if (entry.art && !els.drawerArt.hidden) {
-      els.drawerArt.replaceChildren(entry.art.cloneNode(true));
+      var pause = entry.art.querySelector('[data-os-illustration-pause]');
+
+      if (!els.drawerArt.querySelector('.os-illustration')) {
+        els.drawerArt.replaceChildren(entry.art.cloneNode(true));
+      } else if (pause && !els.drawerArt.querySelector('[data-os-illustration-pause]')) {
+        // The card's drawing is already in (showCardArt): only an animated
+        // one's pause button comes from the entry.
+        els.drawerArt.appendChild(pause.cloneNode(true));
+      }
 
       if (window.initOsIllustration) {
         window.initOsIllustration(els.drawerArt);
@@ -979,6 +1047,12 @@
   // Handle Before Nav
   function handleBeforeNav() {
     leaving = true;
+
+    // The drawer sits on body, outside the leaving container, so its drawing
+    // is released here rather than one navigation late.
+    if (els.drawerArt && window.bdOsIllustrationLeave) {
+      window.bdOsIllustrationLeave(els.drawerArt);
+    }
   }
 
   function initGlossary(container) {
