@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * people-core.mjs - the pure half of the People API (permissions-plan.md §5).
  *

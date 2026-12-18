@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * Cell Input component — fixed-shape text entry rendered as per-character cells
  * Initialises all .cell-input elements that have a data-format and an <input>.

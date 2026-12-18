@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * levels-core.mjs - the pure half of level settings (levels-groups-plan.md D27).
  *

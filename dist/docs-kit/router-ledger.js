@@ -291,6 +291,11 @@ module.exports = {
     strategies: ["self-registered"],
     note: "starts itself on bd:after-nav (initBdCarousel on the arriving container), idempotent per carousel (data-bd-carousel-bound); every listener is on an element inside the carousel, so a swapped-out container takes them with it and there is nothing to release",
   },
+  "gallery.js": {
+    strategies: ["self-registered"],
+    init: "initGallery",
+    note: "starts itself on DOMContentLoaded and bd:after-nav (initGallery on the arriving container), idempotent per gallery (data-gallery-bound); on bd:before-nav it closes and removes the lightboxes it built and clears the bound flag, so a returning page rebinds cleanly",
+  },
   "bd-video.js": {
     strategies: ["self-registered"],
     note: "starts itself on bd:after-nav (initBdVideo on the arriving container) and stops on bd:before-nav (cleanupBdVideo), registered when the file loads so it runs before any later module's bd:after-nav listener. A deferred autoplay built during the event plays at once. Idempotent per player (data-bd-init)",

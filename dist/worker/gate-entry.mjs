@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * gate-entry.mjs - createGate(), the access gate as one factory
  * (levels-groups-plan.md Phase 3, D21). Shipped as

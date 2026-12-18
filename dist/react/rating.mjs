@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * <Rating> — React adapter over the Rating markup contract (spec/rating.md).
  *

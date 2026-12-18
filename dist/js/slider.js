@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * Slider component — keeps the painted fill, the readout and the stops in
  * step with a native range input.

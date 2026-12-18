@@ -1,0 +1,344 @@
+/* @bydefaultstudio/design-system v9.2.0 */
+/* ============================================================
+   Gallery — component-scoped CSS
+   ============================================================
+   A card of images that opens a full-screen lightbox. Behaviour:
+   gallery.js, which needs dialog.js and bd-carousel.js (with
+   bd-carousel.css). Every class is namespaced (.gallery-*); it reads the
+   design system's tokens, so load it after design-system.css.
+
+   Structure:
+     .gallery[data-gallery]   the card; the value names it
+     .gallery-item            one <figure> per image
+     .gallery-media           the <img>, with width and height set
+     .gallery-caption         optional <figcaption>, read in the lightbox
+     .dialog.gallery-lightbox the full-screen Dialog gallery.js builds
+
+   Moved out of the docs-site stylesheet in 9.2.0 so any site can use it
+   (spec/gallery.md).
+   ============================================================ */
+
+/* ------ GALLERY ------
+ * A card of images that opens a full-screen lightbox (gallery.js 2.0.0):
+ * a header, square tiles that crop each image from the centre, "+N more"
+ * past four images, and a Dialog holding a bd-carousel of every image.
+ *
+ *   <div class="gallery" data-gallery="Applied work">
+ *     <figure class="gallery-item">
+ *       <img class="gallery-media" src="..." width="1080" height="1350" alt="...">
+ *       <figcaption class="gallery-caption">What this shows.</figcaption>
+ *     </figure>
+ *   </div>
+ *
+ * 2.0.0 replaced the grid of images and videos (data-cols, data-ratio),
+ * which was never used outside its own demos.
+ */
+
+/* -- Tile -- */
+
+.gallery-item {
+  min-width: 0; /* grid items floor at min-content */
+  margin: 0;    /* <figure> carries a UA margin */
+}
+
+.gallery-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: var(--gallery-ratio);
+  object-fit: cover;
+  /* Holds the cell while a lazy image is still out of view. */
+  background-color: var(--media-ground);
+  /* Each tile in the shared media frame (cms/media-frame.md). */
+  box-sizing: border-box;
+  border: var(--media-border-width) solid var(--media-border-color);
+  border-radius: var(--media-radius);
+}
+
+/* The caption is read in the lightbox, under its image; on the card the
+   tile's name carries it (gallery.js). */
+.gallery-caption {
+  display: none;
+}
+
+/* -- The card --
+   A gallery of images becomes a card: a header, square tiles that crop each
+   image from the centre, and past four images a "+N more" tile. Every tile
+   is a button that opens the lightbox on its image. The layout follows how
+   many images the markup holds (:has), so it needs no script to take shape.
+
+   Square tiles because images are designed at 4:5 with the subject in the
+   centre square: that square is what a tile shows and what survives every
+   social feed (Figma: Website › Gallery, R01). The 3-image lead is two tiles
+   plus the gap both ways, so every tile stays square. */
+.gallery {
+  --gallery-ratio: 1 / 1;
+  --gallery-gap: var(--space-s);
+  --gallery-header-gap: var(--space-l);
+  --gallery-card-padding: var(--space-m);
+  --gallery-card-padding-top: var(--space-l);
+  --gallery-card-background: var(--background-primary);
+  --gallery-card-border: var(--border-faded);
+  --gallery-tile-wash: var(--bg-faded-10);
+  --gallery-tile-zoom: 1.05;
+  /* The "+N more" scrim is dark in both themes, so its text is the media
+     frame's fixed light ink, never --text-inverted, which flips with the theme */
+  /* Fixed, not --background-modal, which lightens to 50% in the dark theme
+     and drops the label under 4.5:1 over a light image */
+  --gallery-more-scrim: color-mix(in srgb, var(--media-ground-dark) 75%, transparent);
+  --gallery-more-color: var(--media-ink-dark);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gallery-gap);
+  padding: var(--gallery-card-padding-top) var(--gallery-card-padding) var(--gallery-card-padding);
+  background: var(--gallery-card-background);
+  border: var(--border-s) solid var(--gallery-card-border);
+  border-radius: var(--radius-surface);
+}
+
+.gallery:has(> .gallery-item:only-of-type) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* One or two images of one ratio show whole: the tile takes the image's own
+   ratio from its width and height attributes, so a pair of 4:5s or 9:16s sits
+   side by side uncropped, on a phone too. Two images that differ, or one with
+   no size, would sit at uneven heights, so gallery.js adds data-gallery-crop
+   and they go back to square tiles (Erlen, 11 Dec 2026). */
+.gallery:not(:has(> .gallery-item:nth-of-type(3))):not([data-gallery-crop]) {
+  --gallery-ratio: auto;
+}
+
+/* Three images: three equal columns, the lead spanning two columns and two
+   rows, so it is exactly two tiles plus the gap in both directions. The
+   layouts read the markup (:has), not data-count, so a card arriving on a
+   client-side navigation is already in shape before gallery.js runs. */
+.gallery:has(> .gallery-item:nth-of-type(3):last-of-type) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gallery:has(> .gallery-item:nth-of-type(3):last-of-type) > .gallery-item:first-of-type {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* The preview shows four tiles; the rest wait for the lightbox. */
+.gallery-item[hidden],
+.gallery > .gallery-item:nth-of-type(n+5) {
+  display: none;
+}
+
+.gallery-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-bottom: calc(var(--gallery-header-gap) - var(--gallery-gap));
+}
+
+.gallery-title {
+  margin: 0;
+}
+
+/* The title wraps on a phone; the button never does. */
+.gallery-open-all {
+  flex: none;
+  white-space: nowrap;
+}
+
+.gallery-name {
+  font-weight: var(--font-weight-medium);
+}
+
+.gallery-total {
+  color: var(--text-secondary);
+}
+
+.gallery-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: var(--media-radius);
+}
+
+.gallery-open .gallery-media {
+  transition: transform var(--motion-feedback-hover-duration) var(--motion-feedback-hover-easing);
+}
+
+.gallery-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gallery-tile-wash);
+  opacity: 0;
+  transition: opacity var(--motion-feedback-hover-duration) var(--motion-feedback-hover-easing);
+  pointer-events: none;
+}
+
+/* Hover only where there is a pointer that hovers: a touch screen would
+   leave the last tile tapped stuck in its hover state. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-open:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery-open:hover .gallery-media {
+    transform: scale(var(--gallery-tile-zoom));
+  }
+}
+
+/* The button clips its zoomed image, but an outline sits outside its own
+   border box, so the ring is never cut. */
+.gallery-open:focus-visible {
+  outline: var(--focus-width) solid var(--input-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.gallery-more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  background: var(--gallery-more-scrim);
+  color: var(--gallery-more-color);
+}
+
+.gallery-more-count {
+  font-size: var(--font-xl);
+  line-height: 1;
+}
+
+/* The lightbox: Dialog at the full size of the screen, on the dark theme,
+   holding a bd-carousel whose slides show each image whole. */
+.dialog.gallery-lightbox {
+  --dialog-radius: var(--radius-none);
+  --dialog-shadow: none;
+
+  /* Dialog has no full-screen size and no width or height token yet, and its
+     width caps itself inside the screen's margins, so the size is set here.
+     Follow-up: a full-screen route in Dialog itself (spec/dialog.md), after
+     which this block becomes tokens only. */
+
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+}
+
+.gallery-lightbox-inner {
+  --bd-carousel-section-gap: var(--space-l);
+
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  padding: var(--space-l);
+  box-sizing: border-box;
+}
+
+.gallery-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gallery-lightbox-bar .bd-carousel-count {
+  text-align: start;
+}
+
+.gallery-lightbox-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-l);
+  height: 100%;
+  min-height: 0;
+}
+
+/* The track fills the stage's height, so each image can fit inside it. */
+.gallery-lightbox-stage .bd-carousel-track {
+  align-self: stretch;
+}
+
+.gallery-lightbox .bd-carousel-track {
+  height: 100%;
+}
+
+.gallery-lightbox-slide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+.gallery-lightbox-media {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}
+
+.gallery-lightbox-caption {
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* On a phone the arrows move under the image, which takes the full width.
+   The lightbox fills the screen, so this is a media query at the site's
+   mobile breakpoint, not a container query. */
+@media (max-width: 768px) {
+  .gallery-lightbox-inner {
+    padding: var(--space-m);
+  }
+
+  .gallery-lightbox-stage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .gallery-lightbox-stage .bd-carousel-track {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .gallery-lightbox-prev {
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .gallery-lightbox-next {
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+
+/* -- The 3-image card on a phone --
+   Three images put the lead across the top, still square, and the other
+   two below it. The docs site makes the same change by its content width
+   (docs-site.css), which is narrower than the screen beside a sidebar. */
+@media (max-width: 479.98px) {
+  .gallery:has(> .gallery-item:nth-of-type(3):last-of-type) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery:has(> .gallery-item:nth-of-type(3):last-of-type) > .gallery-item:first-of-type {
+    grid-row: auto;
+  }
+}

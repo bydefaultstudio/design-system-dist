@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * <Dialog> — React adapter over the Dialog markup contract (spec/dialog.md).
  *

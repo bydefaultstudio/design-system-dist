@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * session.js - the gate itself (access-plan.md §4.2, §13.2; permissions-plan.md §4.3).
  *

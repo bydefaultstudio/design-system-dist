@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * Date Picker component — a calendar panel over the native date input
  * Initialises every .date-picker: a .dropdown whose trigger opens a month

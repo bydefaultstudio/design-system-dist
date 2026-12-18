@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * Chip component
  * Adds clear-on-reclick to .chip-group[data-clearable].

@@ -1,9 +1,9 @@
-<!-- @bydefaultstudio/design-system v9.1.0 -->
+<!-- @bydefaultstudio/design-system v9.2.0 -->
 # By Default Design System
 
 > Complete design token, layout, component, and CSS reference for By Default Studio's design system. Use this as your authoritative guide for generating on-brand HTML and CSS.
 
-**Version: 9.1.0 (package)**
+**Version: 9.2.0 (package)**
 
 ## Getting the System
 
@@ -10792,6 +10792,181 @@ The customizable select picker reuses `--dropdown-background`, `--dropdown-borde
 | `.radio-group` | Radio group wrapper, vertical stack |
 | `.radio-group.is-horizontal` | Horizontal radio layout |
 | `.radio-group-label` | Group legend styling |
+
+### Gallery
+
+# Gallery
+
+A card of images that opens full screen. The `.gallery` class and `data-gallery` go on the wrapper, which `gallery.js` binds to; each image is a `<figure class="gallery-item">` holding an `<img class="gallery-media">` and an optional `<figcaption class="gallery-caption">`. The card shows a header with the count, square tiles that crop each image from the centre, and past four images a "+N more" tile. Any tile opens a full-screen lightbox on its image.
+
+Reach for it when a set of images belongs together and the reader may want each one whole: applied work, a series, the pages of a piece. A single image is an [Image](/components/image.html).
+
+---
+
+## Anatomy
+
+The author writes the markup below; `gallery.js` writes everything else.
+
+```
+.gallery[data-gallery]                      the card, the author's wrapper
+  .gallery-header                           built by the script
+    .gallery-title > .gallery-name, .gallery-total
+    button.gallery-open-all[data-gallery-index="0"]
+  figure.gallery-item                       one per image, in lightbox order
+    button.gallery-open[data-gallery-index] built: wraps the image
+      img.gallery-media                     width and height set
+      span.gallery-more                     built, on the fourth tile past four images
+    figcaption.gallery-caption              optional
+dialog.dialog.gallery-lightbox[data-theme="dark"]   built on first open, on <body>
+  .gallery-lightbox-inner.bd-carousel[data-bd-carousel][data-bd-carousel-drag]
+    .gallery-lightbox-bar > .bd-carousel-count, .close-btn
+    .gallery-lightbox-stage > .gallery-lightbox-prev, .bd-carousel-track, .gallery-lightbox-next
+      figure.gallery-lightbox-slide > img.gallery-lightbox-media, figcaption.gallery-lightbox-caption
+```
+
+An item with no `.gallery-media` is skipped: it gets no tile, no slide and no place in the count.
+
+### Data attributes
+
+| Attribute | Set by | What it does |
+|---|---|---|
+| `data-gallery` | Author | Marks the wrapper for `gallery.js`. Its value names the card and the lightbox; empty reads Gallery |
+| `data-gallery-crop` | Script | On one or two images that differ in ratio or lack `width` and `height`: back to square tiles |
+| `data-gallery-bound` | Script | The bind guard, so a second init skips the gallery; cleared on `bd:before-nav` |
+| `data-gallery-index` | Script | On each tile and Open gallery: the image the lightbox opens on, from 0 |
+
+### States
+
+| State | Where | Meaning |
+|---|---|---|
+| `.is-more` | `.gallery-open` | The fourth tile of a gallery of five or more, carrying the "+N more" scrim |
+| `hidden` | `.gallery-item` | Images past the fourth: off the card, still in the lightbox |
+| `[open]` | `.gallery-lightbox` | The lightbox is showing |
+
+---
+
+## Basic usage
+
+Every tile opens the lightbox on its own image; Open gallery opens image 1. Give `data-gallery` a value to name the card; without one it reads Gallery.
+
+```html
+<div class="gallery" data-gallery="Applied work">
+  <figure class="gallery-item">
+    <img class="gallery-media" src="..." width="1080" height="1350" alt="Describe the image">
+    <figcaption class="gallery-caption">Applied to packaging</figcaption>
+  </figure>
+  <!-- one figure per image, in the order the lightbox shows them -->
+</div>
+```
+
+The script builds the header, the tile buttons and the lightbox from this markup, so each image is written once. Captions are hidden on the card, read as part of each tile's name, and shown under each image in the lightbox.
+
+### The layout follows the count
+
+| Images | Card |
+|---|---|
+| 1 | One tile, the image whole at its own ratio. One image is rarely a gallery: an [Image](/components/image.html) is usually the better call |
+| 2 | Two tiles side by side. Two images of the same ratio show whole, uncropped (a pair of 4:5s, or of 9:16s); two that differ go to square tiles |
+| 3 | Image 1 leads at two tiles plus the gap, both ways; images 2 and 3 stack beside it. On a phone the lead runs across the top |
+| 4 | A 2 × 2 grid |
+| 5 or more | Images 1 to 3, then a "+N more" tile over image 4, where N is the total minus 3: eight images show +5. It opens the lightbox on image 4, the first hidden one |
+
+### Design images at 4:5, keep the subject in the centre square
+
+Every tile is square and crops its image from the centre (`object-fit: cover`), so a tile is never empty and never letterboxed. The exception is a gallery of one or two images of the same ratio, which shows them whole; give every image its `width` and `height`, or it is cropped square. Design each image at 4:5 (1080 × 1350 for social, larger for the web) and keep what matters inside the centre square: that square is exactly what a tile shows, and it survives every social feed and multi-image grid, so one file serves the site and the post. The lightbox always shows the whole image.
+
+An image of another shape still works, but loses more of itself in a tile: a 4:5 keeps 80% of its height, a 3:2 two thirds of its width, a 16:9 or a 9:16 just over half.
+
+### The lightbox
+
+A full-screen [Dialog](/components/dialog.html) on the dark theme, holding a [BD Carousel](/components/bd-carousel.html): the count at the top left, Close at the top right, previous and next either side of the image (under it on a phone), and the caption below. It swipes by touch and drags with a mouse; the arrow keys, Home and End move too. Escape closes it, and focus returns to the tile that opened it. It needs `bd-carousel.js` and `bd-carousel.css` loaded (see [Loading it](#loading-it)).
+
+Video in the lightbox is on the roadmap. Until then a gallery is images only.
+
+---
+
+## JavaScript
+
+`assets/js/gallery.js` (2.2.0), with its styles in `gallery.css`. It binds any `[data-gallery]` on `DOMContentLoaded` and again on `bd:after-nav`, guarded per element by `data-gallery-bound`. It builds the card's header and tile buttons, and on first open the lightbox, from the gallery's own markup. On `bd:before-nav` it unbinds the galleries in the leaving container and closes and removes the lightboxes it put on `<body>`.
+
+The layouts take shape from the markup in CSS, before the script runs, so a card arriving on a client-side navigation does not jump.
+
+### Loading it
+
+The gallery needs five files: its own `gallery.js` and `gallery.css`, plus [BD Carousel](/components/bd-carousel.html) (`bd-carousel.js` and `bd-carousel.css`) for the lightbox's row and [Dialog](/components/dialog.html) (`dialog.js`) for the lightbox itself. Load `gallery.css` after `design-system.css`.
+
+- **A docs-kit site** adds `'assets/js/bd-carousel.js'` and `'assets/js/gallery.js'` to `uiScripts` in `docs.config.js`, after `dialog.js`, and `'assets/css/bd-carousel.css'` and `'assets/css/gallery.css'` to `extraStylesheets`.
+- **A product that loads the package by hand** copies `js/dialog.js`, `js/bd-carousel.js`, `js/gallery.js`, `css/bd-carousel.css` and `css/gallery.css` from `dist/` into its served assets, and includes each once per page.
+
+Without `dialog.js` the lightbox still opens as a native modal (`showModal()`) and Escape closes it, but its Close button (`data-dialog-close`) does nothing and there is no exit motion. Without `bd-carousel.js` it opens but its buttons and count do nothing, and the script warns in the console. Without `gallery.css` the card is a column of figures.
+
+2.2.0 moved the styles out of the docs site's own stylesheet so any site can use the gallery; nothing changed in how it behaves. 2.0.0 replaced the earlier grid of images and videos (`data-cols`, `data-ratio`, one video playing at a time): it was never used outside its own demos.
+
+---
+
+## Accessibility
+
+- Every tile is a `<button>` named "Open image N of M", followed by the image's alt text or, if it has none, its caption. The "+N more" tile is named "Open gallery, N more images".
+- Give every image an `alt` that describes it, or `alt=""` when the caption carries the meaning.
+- Use `<figure>` and `<figcaption>`, not a `<div>` and a `<p>`.
+- The lightbox is a modal Dialog: focus starts on Close, stays inside, and returns to the tile on close. Its position is spoken as "Image 4 of 8" once the row settles.
+- Hover zooms only on a pointer that hovers, and not under reduced motion. The focus ring is never clipped.
+
+---
+
+## Usage rules
+
+**Do**
+
+- Design images at 4:5 and keep the subject in the centre square
+- Put the strongest image first: in a three-image card it leads at twice the size
+- Write a caption when the image needs one; it shows in the lightbox
+
+**Don't**
+
+- Don't use a gallery for one image
+- Don't put video in a gallery yet
+- Don't put a heading inside a tile
+
+---
+
+## CSS reference
+
+This section documents how the component is built. For usage, see the sections above.
+
+### Tokens
+
+| Token | Default | What it controls |
+|---|---|---|
+| `--gallery-ratio` | `1 / 1` (`auto` for one or two images of one ratio) | Every tile's shape |
+| `--gallery-gap` | `var(--space-s)` | The gap between tiles |
+| `--gallery-header-gap` | `var(--space-l)` | Space under the header |
+| `--gallery-card-padding`, `--gallery-card-padding-top` | `var(--space-m)`, `var(--space-l)` | The card's inset |
+| `--gallery-card-background`, `--gallery-card-border` | `var(--background-primary)`, `var(--border-faded)` | The card's ground and edge |
+| `--gallery-tile-wash`, `--gallery-tile-zoom` | `var(--bg-faded-10)`, `1.05` | A tile's hover, on a fine pointer; no zoom under reduced motion |
+| `--gallery-more-scrim`, `--gallery-more-color` | `--media-ground-dark` at 75%, `var(--media-ink-dark)` | The "+N more" tile: dark in both themes, so its text is fixed light |
+| `--media-border-width`, `--media-border-color`, `--media-radius` | from the [media frame](/foundations/media-frame.html) | Each tile's frame |
+
+### Selectors
+
+| Selector | Purpose |
+|---|---|
+| `.gallery` | The card: a two-column grid of square tiles |
+| `.gallery[data-gallery-crop]` | Set by `gallery.js` on one or two images that differ in ratio or lack a size: back to square tiles |
+| `.gallery:has(> .gallery-item:nth-of-type(3):last-of-type)` | Three images: three columns, the lead spanning two by two; on a phone the lead runs across the top |
+| `.gallery:has(> .gallery-item:only-of-type)` | One image: one column |
+| `.gallery > .gallery-item:nth-of-type(n+5)` | Images past the fourth: hidden on the card, shown in the lightbox |
+| `.gallery-item`, `.gallery-media`, `.gallery-caption` | A figure, its image (cropped from the centre), its caption (hidden on the card) |
+| `.gallery-header`, `.gallery-title`, `.gallery-name`, `.gallery-total` | The card's header, built by the script |
+| `.gallery-open`, `.gallery-open-all` | A tile's button (`.is-more` on the "+N more" tile), and Open gallery |
+| `.gallery-more` | The "+N more" scrim and label |
+| `.dialog.gallery-lightbox` | The full-screen lightbox and its parts (`-inner`, `-bar`, `-stage`, `-slide`, `-media`, `-caption`, `-prev`, `-next`) |
+
+### Key rules
+
+Every tile is square and crops its image from the centre (`object-fit: cover`), so a tile is never empty or letterboxed; the lightbox fits each image whole (`object-fit: contain`). The three-image lead spans two columns and two rows of a three-column grid, so it is exactly two tiles plus the gap both ways.
+
+The lightbox sets Dialog's width and height in `gallery.css`, because Dialog has no full-screen size yet; that is a follow-up in Dialog itself.
 
 ### Image
 

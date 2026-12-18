@@ -17,6 +17,7 @@
     "dialog.js",
     "dropdown.js",
     "field.js",
+    "gallery.js",
     "layer-stack.js",
     "missing-image.js",
     "number-input.js",
@@ -39,7 +40,8 @@
     "bd-carousel.css",
     "bd-cursor.css",
     "bd-intro.css",
-    "bd-video.css"
+    "bd-video.css",
+    "gallery.css"
   ],
   "externalScripts": {
     "bd-animate": {
@@ -54,7 +56,8 @@
   },
   "moduleDependencies": {
     "swatch": ["copy-button.js"],
-    "breadcrumb": ["dropdown.js"]
+    "breadcrumb": ["dropdown.js"],
+    "gallery": ["dialog.js", "bd-carousel.js"]
   },
   "moduleAliases": {
     "drawer": "dialog.js",

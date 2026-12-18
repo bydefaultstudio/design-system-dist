@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.1.0 */
+/* @bydefaultstudio/design-system v9.2.0 */
 /**
  * <ChipGroup> — React adapter over the chip contract (spec/chip.md).
  *
