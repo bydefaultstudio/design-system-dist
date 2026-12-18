@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 /**
  * Component Purpose: BD Carousel — a row of slides that swipes, with previous
  * and next buttons, a live count, and keyboard control.

@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 /**
  * email-template.mjs — the sign-in code email (access-plan.md §4.4).
  *

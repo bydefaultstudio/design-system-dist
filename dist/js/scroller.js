@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 /**
  * Scroller component
  * One line of chips or tags that scrolls sideways (.scroller, design-system.css

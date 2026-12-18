@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 export { Dialog } from './dialog.mjs';
 export type { DialogProps, DialogHideSource } from './dialog.mjs';
 

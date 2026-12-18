@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 /**
  * Toast component
  * Call window.showToast(message, type, duration) to display a notification.

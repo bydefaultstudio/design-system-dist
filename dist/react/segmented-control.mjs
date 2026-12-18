@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 /**
  * <SegmentedControl> — React adapter over both segmented contracts
  * (spec/form.md): the button group (the default and `variant="underline"`)

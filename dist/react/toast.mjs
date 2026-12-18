@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.0.0 */
+/* @bydefaultstudio/design-system v9.1.0 */
 /**
  * showToast — React bridge to the Toast module (spec/toast.md).
  *

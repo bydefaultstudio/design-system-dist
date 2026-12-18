@@ -30,6 +30,19 @@
 const fs = require('fs');
 const path = require('path');
 
+// ajv is an optional peer of the package since 9.1.0: only a site with this
+// content needs it, and a missing one names the fix.
+function requireAjv() {
+  try {
+    return require('ajv/dist/2020');
+  } catch (err) {
+    if (err && err.code === 'MODULE_NOT_FOUND') {
+      throw new Error('this site validates its asset library catalog with ajv, which @bydefaultstudio/design-system no longer installs for you. Run: npm install -D ajv');
+    }
+    throw err;
+  }
+}
+
 const LIBRARY_DIR = path.join('cms', 'asset-library');
 const PIPELINE_VERSION = 1;
 
@@ -112,7 +125,7 @@ function schemaValidator(rootDir) {
     // Required here, not at the top: the docs kit ships this module to
     // consumers whose package depends on marked alone, and only a project
     // with a catalog reaches this line.
-    const Ajv2020 = require('ajv/dist/2020');
+    const Ajv2020 = requireAjv();
     const ajv = new Ajv2020({ allErrors: true, strict: false });
     compiledSchema = ajv.compile(schema);
   }

@@ -44,7 +44,20 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { JSDOM } = require('jsdom');
+// jsdom and pagefind are optional peers of the package since 9.1.0: a site
+// that builds search lists them itself, so a missing one names the fix.
+function needPeer(name, load) {
+  try {
+    return load();
+  } catch (err) {
+    if (err && (err.code === 'MODULE_NOT_FOUND' || err.code === 'ERR_MODULE_NOT_FOUND')) {
+      console.error(`bd-search needs ${name}, which @bydefaultstudio/design-system no longer installs for you. Run: npm install -D jsdom pagefind`);
+      process.exit(1);
+    }
+    throw err;
+  }
+}
+const { JSDOM } = needPeer('jsdom', () => require('jsdom'));
 // Run from this repo (tools/build-search.js) or from the package as
 // `npx bd-search` (dist/tools/build-search.js, engine parity C1). The
 // generator's modules sit in cms/generator/ here and in docs-kit/ there, and
@@ -721,7 +734,7 @@ async function main() {
   refuseRepoRoot(args.site);
   await refusePublicOut(args.site, args.out);
 
-  const pagefind = await import('pagefind');
+  const pagefind = await import('pagefind').catch((err) => needPeer('pagefind', () => { throw err; }));
   const symbolUrls = await buildSymbols(args.site, args.out);
   const proseUrls = await buildPagefind(pagefind, args.site, args.out);
   // A mismatch is a real defect and stops the deploy, naming the pages.

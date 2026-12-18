@@ -1,6 +1,6 @@
 {
   "name": "@bydefaultstudio/design-system",
-  "version": "9.0.0",
+  "version": "9.1.0",
   "description": "By Default design system framework CSS. Neutral engine defaults, brand applied per project via theme.css overrides.",
   "style": "dist/design-system.css",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -28,18 +28,30 @@
     "./*": "./*"
   },
   "peerDependencies": {
-    "react": ">=18"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    }
-  },
-  "dependencies": {
-    "marked": "^16.4.1",
+    "react": ">=18",
     "better-auth": "^1.7.5",
     "jsdom": "^29.1.1",
     "pagefind": "1.5.2",
     "ajv": "^8.20.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "better-auth": {
+      "optional": true
+    },
+    "jsdom": {
+      "optional": true
+    },
+    "pagefind": {
+      "optional": true
+    },
+    "ajv": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "marked": "^16.4.1"
   }
 }

@@ -28,6 +28,19 @@
 const fs = require('fs');
 const path = require('path');
 
+// ajv is an optional peer of the package since 9.1.0: only a site with this
+// content needs it, and a missing one names the fix.
+function requireAjv() {
+  try {
+    return require('ajv/dist/2020');
+  } catch (err) {
+    if (err && err.code === 'MODULE_NOT_FOUND') {
+      throw new Error('this site validates its formats with ajv, which @bydefaultstudio/design-system no longer installs for you. Run: npm install -D ajv');
+    }
+    throw err;
+  }
+}
+
 const FORMATS_DIR = path.join('assets', 'data', 'formats');
 const SCHEMA_FILE = path.join('assets', 'data', 'format.schema.json');
 const SPEC_SCHEMA_FILE = path.join('assets', 'data', 'layout-spec.schema.json');
@@ -72,7 +85,7 @@ function loadFormats(root) {
   const dir = path.join(root, FORMATS_DIR);
   if (!fs.existsSync(dir)) return { platforms, errors };
 
-  const Ajv2020 = require('ajv/dist/2020');
+  const Ajv2020 = requireAjv();
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addSchema(JSON.parse(fs.readFileSync(path.join(root, SPEC_SCHEMA_FILE), 'utf8')));
   const validate = ajv.compile(JSON.parse(fs.readFileSync(path.join(root, SCHEMA_FILE), 'utf8')));
