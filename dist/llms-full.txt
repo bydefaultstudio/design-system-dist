@@ -1,9 +1,9 @@
-<!-- @bydefaultstudio/design-system v9.2.0 -->
+<!-- @bydefaultstudio/design-system v9.4.0 -->
 # By Default Design System
 
 > Complete design token, layout, component, and CSS reference for By Default Studio's design system. Use this as your authoritative guide for generating on-brand HTML and CSS.
 
-**Version: 9.2.0 (package)**
+**Version: 9.4.0 (package)**
 
 ## Getting the System
 
@@ -3305,6 +3305,31 @@ Opening one panel closes all siblings. Set `data-accordion="single"`.
 
 ---
 
+## Compact
+
+`data-size="compact"` is the small accordion for inside a card or a panel: no inline padding, so the title lines up with the content around it, an 8px row, a 14px title, a 16px icon and 14px body text. The word search card's How to play uses it.
+
+```html
+<div class="accordion" data-size="compact">
+  <div class="accordion-item">
+    <button type="button" class="accordion-header"
+            aria-expanded="false" aria-controls="panel-help">
+      <span class="accordion-title">How to play</span>
+      <span class="svg-icn" data-icon="chevron-down" aria-hidden="true"><!-- SVG --></span>
+    </button>
+    <div class="accordion-content" id="panel-help" role="region">
+      <div class="accordion-inner">
+        <div class="accordion-body">Drag across a word to find it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+It re-points the padding tokens, so a wrapper can still tune it. Where nothing sits below the last item, set `--accordion-item-border: none` on the accordion.
+
+---
+
 ## JavaScript
 
 ### Auto-initialisation
@@ -3408,7 +3433,7 @@ The design system provides sensible defaults so accordions work visually out of 
 | Element | Default style |
 |---------|--------------|
 | `.accordion` | `border-top`: a `--border-s` rule in `--border-faded`, unless `--accordion-border-top` is set. Set it to `none` where something above already draws a rule |
-| `.accordion-item` | `border-bottom` using `--border-faded` |
+| `.accordion-item` | `border-bottom`: a `--border-s` rule in `--border-faded`, unless `--accordion-item-border` is set |
 | `.accordion-header` | `padding: var(--space-m) 0`, `color: var(--text-primary)` |
 | `.accordion-header .svg-icn` | 24x24, turns 180deg when open |
 | `.accordion-body` | `padding-bottom: var(--space-l)` |
@@ -3424,20 +3449,18 @@ The accordion uses a `.svg-icn` wrapper with an inline SVG. The examples use `ad
 Re-point the tokens on a wrapper for a specific context:
 
 ```css
-.compact-accordion {
-  --accordion-padding-x: var(--space-s);
-  --accordion-padding-y: var(--space-s);
+.roomy-accordion {
+  --accordion-padding-x: var(--space-xl);
+  --accordion-padding-y: var(--space-xl);
 }
 
 .borderless-accordion {
   --accordion-border-top: none;
-}
-
-/* The items' rules have no token yet (ROADMAP) */
-.borderless-accordion .accordion-item {
-  border-bottom: none;
+  --accordion-item-border: none;
 }
 ```
+
+For a smaller accordion, use the compact variant (`data-size="compact"`) rather than a wrapper of your own.
 
 ### Tokens
 
@@ -3446,8 +3469,9 @@ Re-point the tokens on a wrapper for a specific context:
 | `--accordion-padding-x` | `var(--space-l)` | Inline padding of the header and body |
 | `--accordion-padding-y` | `var(--space-l)` | Block padding of the header, bottom padding of the body |
 | `--accordion-border-top` | unset — falls back to `var(--border-s) solid var(--border-faded)` | The rule over the first item; `none` where something above already draws one |
+| `--accordion-item-border` | unset — falls back to `var(--border-s) solid var(--border-faded)` | Each item's rule below it; `none` where nothing sits below the last item |
 
-The padding tokens are declared in `:root`. `--accordion-border-top` is not: it is read with a fallback on `.accordion`, so `--border-faded` resolves on the accordion itself and a context that re-points it locally (a colored page header) is followed.
+The padding tokens are declared in `:root`. `--accordion-border-top` and `--accordion-item-border` are not: each is read with a fallback where it is used, so `--border-faded` resolves on the accordion itself and a context that re-points it locally (a colored page header) is followed.
 
 ---
 
@@ -10831,6 +10855,8 @@ An item with no `.gallery-media` is skipped: it gets no tile, no slide and no pl
 | Attribute | Set by | What it does |
 |---|---|---|
 | `data-gallery` | Author | Marks the wrapper for `gallery.js`. Its value names the card and the lightbox; empty reads Gallery |
+| `data-gallery-cursor-label` | Author | Optional. Renames the tiles' cursor label (default Open image); empty turns the label off. The +N more tile reads Open gallery |
+| `data-cursor-label` | Script | On each tile, for [BD Cursor](/components/bd-cursor.html): a label beside the zoom pointer. Without bd-cursor on the page it does nothing |
 | `data-gallery-crop` | Script | On one or two images that differ in ratio or lack `width` and `height`: back to square tiles |
 | `data-gallery-bound` | Script | The bind guard, so a second init skips the gallery; cleared on `bd:before-nav` |
 | `data-gallery-index` | Script | On each tile and Open gallery: the image the lightbox opens on, from 0 |
@@ -10887,7 +10913,7 @@ Video in the lightbox is on the roadmap. Until then a gallery is images only.
 
 ## JavaScript
 
-`assets/js/gallery.js` (2.2.0), with its styles in `gallery.css`. It binds any `[data-gallery]` on `DOMContentLoaded` and again on `bd:after-nav`, guarded per element by `data-gallery-bound`. It builds the card's header and tile buttons, and on first open the lightbox, from the gallery's own markup. On `bd:before-nav` it unbinds the galleries in the leaving container and closes and removes the lightboxes it put on `<body>`.
+`assets/js/gallery.js` (2.3.0), with its styles in `gallery.css`. It binds any `[data-gallery]` on `DOMContentLoaded` and again on `bd:after-nav`, guarded per element by `data-gallery-bound`. It builds the card's header and tile buttons, and on first open the lightbox, from the gallery's own markup. On `bd:before-nav` it unbinds the galleries in the leaving container and closes and removes the lightboxes it put on `<body>`.
 
 The layouts take shape from the markup in CSS, before the script runs, so a card arriving on a client-side navigation does not jump.
 
@@ -10900,7 +10926,7 @@ The gallery needs five files: its own `gallery.js` and `gallery.css`, plus [BD C
 
 Without `dialog.js` the lightbox still opens as a native modal (`showModal()`) and Escape closes it, but its Close button (`data-dialog-close`) does nothing and there is no exit motion. Without `bd-carousel.js` it opens but its buttons and count do nothing, and the script warns in the console. Without `gallery.css` the card is a column of figures.
 
-2.2.0 moved the styles out of the docs site's own stylesheet so any site can use the gallery; nothing changed in how it behaves. 2.0.0 replaced the earlier grid of images and videos (`data-cols`, `data-ratio`, one video playing at a time): it was never used outside its own demos.
+2.3.0 gives each tile a hover label for [BD Cursor](/components/bd-cursor.html), "Open image" ("Open gallery" on the +N more tile), beside the zoom pointer. 2.2.0 moved the styles out of the docs site's own stylesheet so any site can use the gallery; nothing changed in how it behaves. 2.0.0 replaced the earlier grid of images and videos (`data-cols`, `data-ratio`, one video playing at a time): it was never used outside its own demos.
 
 ---
 
@@ -11732,6 +11758,314 @@ Both clear WCAG AA. **A brand re-pointing the yellow scale owns that result** �
 | `abbr[title]` | Abbreviation with dotted underline |
 | `figure` | Media wrapper with vertical margin |
 | `figcaption` | Caption text: small, italic, faded |
+
+### Narrator
+
+# Narrator
+
+An article read aloud, with the words marked as they are spoken. A `.narrator` element with `data-narrator` holds the player; `narrator.js` builds it from a record that `bd-narrate` writes, and reads the `[data-narrator-article]` beside it. Each spoken block is marked `data-narrator-block`; everything else in the article is silent.
+
+Reach for it on long reading: an essay, a case study, a guide a reader may rather hear. It is not for interface sounds ([BD Audio](/components/bd-audio.html)) or for video ([BD Video](/components/bd-video.html)).
+
+---
+
+## Anatomy
+
+The author (or the site generator) writes the root and marks the article; `narrator.js` writes the card.
+
+```
+.narrator[data-narrator][data-narrator-src]     the player, hidden until a record matches
+  .narrator-card                                built by the script
+    .narrator-scrub > .narrator-time (elapsed), input.narrator-scrubber, .narrator-time (total)
+    .narrator-controls
+      .narrator-volume > mute button, .narrator-volume-panel > input.narrator-volume-slider   left
+      .narrator-transport > back 15, .narrator-play, forward 15   centred, icon only; play filled; skip and play icons --icon-size-l, buttons kept at 48px
+      .narrator-options                         on the right
+        .dropdown[data-narrator-part="speed"]       speed ("1×" and a chevron), radios
+        button.narrator-drawer-toggle              settings: opens .narrator-drawer (the panel), aria-expanded
+    p.narrator-status[role="status"]            an error message, visually hidden while empty
+    .narrator-drawer                            the settings panel: "While it reads" four switches and Stop listening, a group named by its title
+    button.narrator-return                      "Back to the narration", hidden until needed
+
+Volume sits left, the transport centred, speed and settings right. Corners follow the system: the card reads `--radius-surface` and the buttons
+`--radius-control`. Only play is round (`.narrator .narrator-play` sets `--button-radius` to
+`--radius-full`) with its focus ring outside, round with it, and the scrubber has round ends. The card is padded
+`--space-xl`, with `--space-l` between the transport and the options. Below a 30rem card the transport moves to the start and the
+options follow it, as there is no room to centre it.
+[data-narrator-article]                         the article read aloud
+  [data-narrator-block]                         a spoken block (.is-speaking while it is)
+  figure, pre, …                                anything unmarked: never spoken
+```
+
+```html
+<div class="narrator" data-narrator data-narrator-src="/narration/inside-my-figma-files.json"
+     data-shade="on" data-dim="off" data-word="on"></div>
+
+<article data-narrator-article>
+  <h2 data-narrator-block>Every file starts the same way</h2>
+  <p data-narrator-block>A page for <a href="/x">each round</a>, and <strong>one</strong> for the system.</p>
+  <figure>…</figure>
+  <ul>
+    <li data-narrator-block>Covers first</li>
+  </ul>
+</article>
+```
+
+The player reads the article that holds it, else the nearest `[data-narrator-article]` found walking up from it, so it can sit inside the article or just before it. One player per page: word highlights are page-wide `CSS.highlights` entries, so a second player logs a console warning and would share them.
+
+### Data attributes
+
+| Attribute | Set by | What it does |
+|---|---|---|
+| `data-narrator` | Author | Marks the player root for `narrator.js` |
+| `data-narrator-src` | Author | The record's URL |
+| `data-shade`, `data-dim`, `data-word` | Author | The switches' defaults, `on` or `off`: shade on, dim off, word on unless set |
+| `data-narrator-article` | Author | The article read aloud. An optional value names its record for `bd-narrate` (the slug) |
+| `data-narrator-block` | Author or generator | A spoken block. Block `i` in the record is the `i`th of these in the article |
+| `data-narrator-skip` | Author | Inside a block: left out of the spoken text (with `aria-hidden="true"` and `hidden`). Text hidden only by CSS is spoken unless it carries this |
+| `data-narrator-shade`, `data-narrator-dim` | Script | On the article while that switch is on: what the CSS keys on |
+| `data-narrator-bound` | Script | The bind guard; cleared on `bd:before-nav` |
+
+### States
+
+| State | Where | Meaning |
+|---|---|---|
+| `.is-ready` | `.narrator` | A record loaded and its block count matches: the player shows |
+| `.is-speaking` | `[data-narrator-block]` | The block being spoken |
+| `.is-playing` | `[data-narrator-article]` | Audio is playing: Dim the rest dims and clicking a block seeks only then |
+| `.is-started` | `[data-narrator-article]` | The reader has pressed play once: a scroll from then on, paused or not, suspends Follow along |
+| `.is-error` | `.narrator-card` | The audio failed to load or to start; the status line says which |
+
+---
+
+## The record
+
+`bd-narrate` writes one record per article, committed beside the site's source.
+
+```json
+{
+  "version": 3,
+  "fingerprint": "sha256 of the script",
+  "provider": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "voice": "<voice id>",
+  "created": "2026-12-19",
+  "audio": "/assets/audio/narration/<slug>/v3.mp3",
+  "duration": 412.6,
+  "blocks": [[{ "w": "Every", "s": 0.05, "e": 0.41, "o": 0 }]]
+}
+```
+
+`blocks` holds one list of words per `[data-narrator-block]`, in order: `w` the word, `s` and `e` its start and end in seconds, `o` its character offset in the block's spoken text. An empty block has an empty list. The audio URL carries the version, so each file is immutable and caches for good.
+
+The player fetches the record and checks one thing: the number of block lists equals the number of `[data-narrator-block]` in the article. On a mismatch it logs a console error naming both counts and stays hidden. No record (a 404) logs a warning and stays hidden. It never shows a player whose highlights would land on the wrong words.
+
+---
+
+## The shared walker
+
+`assets/js/narrator-text.js` is the one rule for what is spoken. `narrator.js` uses it in the browser (`window.bdNarratorText`) and `bd-narrate` uses it in Node (`require`), so the script sent to the voice and the offsets the player highlights cannot disagree.
+
+- A block's text is every text node inside it, in order, skipping anything under `[aria-hidden="true"]`, `[hidden]`, `[data-narrator-skip]`, `script`, `style`, `template` and `noscript`. Runs of whitespace collapse to one space; the ends are trimmed.
+- A `<br>`, or a block-level element nested inside the block (a `p` in a `div`, say), counts as whitespace, so `one<br>two` reads "one two". Decided by tag name, since Node has no layout.
+- Text hidden only by CSS (`display: none` without `[hidden]`, `.visually-hidden`) **is spoken**: the walker cannot see styles. Mark it `data-narrator-skip` to leave it out.
+- The script is the blocks' texts joined with `"\n\n"`. The fingerprint is the hex sha256 of the script.
+- `blockText(el)` returns `{ text, position(i), indexOf(node, offset) }`: a character offset to a DOM position (for building a `Range`), and back (for click to seek).
+- `script(article)` returns `{ blocks, text }`; `fingerprint(text)` works in Node only. A site generator uses both to decide whether to add the player.
+
+---
+
+## Settings
+
+One **settings panel**, the same in every layout (Figma, Approved, guides 4 and 5): the title **While it reads** and four Mono `role="switch"` toggles, each with its hint, in rows padded `--space-s` with no gap between them. Shade the paragraph and Dim the rest can both be on: the wash and the dimming do not conflict. Speed is its own dropdown in every layout (1× to 2×, the current one ticked); while its menu is open the 1× is Faded with the chevron turned up. The settings button is the panel's toggle (`aria-expanded`, `aria-controls`): while open its icon becomes close, its fill Faded and its name "Close settings". On desktop the panel is anchored to the button, right edges aligned, `--narrator-panel-gap` (`--space-s`) above its top, or below it where there is more room, capped to that room (it scrolls inside) and never wider than the space left of the button; 360px wide, with the card's surface, border and shadow; it overlaps the card's times and scrubber while open, by design. Escape from the panel or its button (taken: `preventDefault` and `stopPropagation`, so a page-level Escape never fires; an open speed menu keeps its own), the button, a click outside, or focus leaving the panel and its button (on a phone, leaving the player) closes it, and focus inside returns to the button.
+
+| Setting | Hint | Default |
+|---|---|---|
+| Shade the paragraph (`shade`) | Tints the paragraph being read: a wash on the speaking block | On, or `data-shade` |
+| Dim the rest (`dim`) | Fades the text around it: everything else dims while playing, unspoken figures included | Off, or `data-dim` |
+| Highlight each word (`word`) | Marks each word as it is spoken | On, or `data-word` |
+| Scroll with the voice (`follow`) | Keeps the paragraph being read in view | On |
+
+Each switch, and the speed, is remembered per visitor in `localStorage` (`bd-narrator-shade`, `-dim`, `-word`, `-follow`, `-speed`) as `on` or `off`; every read and write is wrapped in `try`/`catch`, so a blocked store only means the choice is not remembered. A remembered choice wins over the attributes.
+
+**Word highlighting uses the CSS Custom Highlight API, never spans.** The current word's `o` maps through the walker to a `Range` over the block's own text nodes, set in `CSS.highlights` as `narrator-word` and styled with `::highlight()`. The DOM is never touched: links, bold and inline code survive, nothing reflows, and a screen reader hears the page unchanged. Where `CSS.highlights` is missing, the word switch is hidden and off; shade and dim still work. There is no span fallback.
+
+**Follow along.** On a new block the page scrolls so the block's top sits a third of the way down the readable area: the viewport less the site header (`--scroll-offset`) and less the card where it covers the top or bottom. Once the reader has pressed play, playing or paused, anything of theirs suspends it and shows "Back to the narration": a wheel or touch scroll (always theirs, even mid-way through the page's own scroll), a scroll key (Page Up, Page Down, Space, the arrows, Home, End) outside a form control and the player, or focus moving into the article outside the speaking block. A scroll event counts only outside the page's own scroll, which ends on `scrollend` where the browser has it, else after 1.2 seconds. Pressing play while suspended with the speaking block out of sight shows the pill rather than moving the page. Pressing the pill hands focus to the play button and follows again; so does clicking a block. Off: the page never moves.
+
+---
+
+## JavaScript
+
+`assets/js/narrator.js` (1.0.0), with `narrator-text.js` loaded before it and its styles in `narrator.css`. It needs [Dropdown](/components/dropdown.html) (`dropdown.js`) for the speed menu.
+
+- **Sync engine** (from the Narrator app's reader): while playing, one `requestAnimationFrame` loop binary-searches the block starts, then the words of the speaking block. Seeking while paused renders once.
+- **Controls:** play/pause (its label swaps between Play and Pause, as BD Video's does), back 15 and forward 15 seconds, a scrubber (`<input type="range">` in whole seconds, `aria-valuetext` spelled out: "1 minute 23 seconds of 4 minutes 56 seconds"), elapsed and total time, speed, settings. No autoplay. **Volume** in three layouts: a wide card (35rem and up) shows a transparent speaker that mutes, with a short slider beside it; a narrower card shows the speaker only, which opens a vertical slider in a panel 8px above it (below it when the window has no room above), closed by Escape or by leaving it; a touch device (`pointer: coarse`) shows none, as iOS ignores a page's volume and the hardware buttons do it. Wide, the speaker is a toggle ("Mute", `aria-pressed`); narrow, it is a disclosure ("Volume, 80%", `aria-expanded`), and a card that changes width mid-use (observed, not just on window resize) moves focus with it. The vertical slider needs `writing-mode` on a range: Safari 17.4, Chrome 124, Firefox 120. The volume is remembered, except on touch, which always starts at full, so a level set with a mouse on a hybrid laptop never leaves its touch mode quiet with no control to raise it. Touch also hides the control on a tablet with a keyboard; the device's own volume still works there. On touch, and on a card below 24rem, speed moves into the settings menu as a fourth group so the row fits and the transport stays centred. The speed is set as `defaultPlaybackRate` too, so a remembered speed survives the record's audio loading.
+- **Click to seek:** while it plays, a click on a spoken block seeks to the word under the pointer (`caretPositionFromPoint`, else `caretRangeFromPoint`). A click while paused does nothing, so it never starts audio. The seek waits 250 ms and is cancelled by a double click or a text selection, so selecting a word or a line never moves the narration. Links, controls, `[role="button"]`, `[role="link"]`, `[tabindex]` and `[contenteditable]` keep their clicks.
+- **Errors:** a failed load (the audio's `error` event) or a refused `play()` puts the card in `.is-error` and writes one message into its `role="status"` line: "The narration didn't load. Reload the page to try again." or "The narration couldn't start. Press play to try again." Written once per failure, never on a timer; the next successful play clears it. An `AbortError` (a pause interrupting play) is not a failure.
+- **Scroll padding:** the script writes the card's height to `--narrator-height` on the root element, and `narrator.css` sets `scroll-padding-top` from it while the player shows, so anchors and focused elements land below the card.
+- **Media Session:** play, pause, seek back and forward 15 seconds, seek to, and the page title on the lock screen.
+- **Barba:** `window.initNarrator(root)` binds on `DOMContentLoaded` and `bd:after-nav`, idempotent per player (`data-narrator-bound`), and accepts the player itself or a scope. `bd:before-nav` pauses every player's audio and drops its source (so the leaving page stops buffering), cancels its frame and any pending click to seek, deletes `narrator-word` from `CSS.highlights`, removes its window listeners and `--narrator-height`, clears the Media Session and the bound flag. Audio never plays on across a page change.
+- **Reduced motion:** follow along jumps instead of scrolling smoothly, and the wash and fade change at once.
+
+### Loading it
+
+Three files of its own, plus Dropdown: `narrator-text.js`, `narrator.js`, `narrator.css`, and `dropdown.js`. Load `narrator.css` after `design-system.css`, and `narrator-text.js` before `narrator.js`.
+
+- **A docs-kit site** adds `'assets/js/narrator-text.js'` and `'assets/js/narrator.js'` to `uiScripts` in `docs.config.js` (dropdown.js is already in the kit's defaults) and `'assets/css/narrator.css'` to `extraStylesheets`.
+- **A product that loads the package by hand** copies `js/narrator-text.js`, `js/narrator.js`, `js/dropdown.js` and `css/narrator.css` from `dist/` into its served assets and includes each once per page. Under Barba, load them site-wide from the shell: a fetched page's scripts never run.
+
+---
+
+## The site generator contract
+
+What a site's generator does so narration stays in step with the text:
+
+1. **Mark spoken blocks** with `data-narrator-block` inside the article body only: paragraphs, headings, list items, quotes. Never galleries, figures, captions, code or embeds. Decorative icons inside a sentence carry `aria-hidden="true"`; anything else left out gets `data-narrator-skip`.
+2. **Fingerprint the page it builds:** `script(article)` then `fingerprint(script.text)` from `narrator-text.js`, against the built article (so shortcodes, images and code are already gone).
+3. **Add the player only when the fingerprints match** the record's. No match (the text changed since narration): leave the player out and print a warning naming the article. Never a mismatched highlight.
+4. **Give the page a language** (`<html lang="en-GB">`), so the voice and screen readers agree.
+
+---
+
+## bd-narrate
+
+```
+npx bd-narrate [--only <slug>] [--dry-run]
+```
+
+Run from the site's root after a build. For each generated page holding `[data-narrator-article]` it builds the script with the walker and fingerprints it. Same fingerprint as the existing record: skipped, nothing spent. Otherwise the provider makes the audio and timings, the audio is uploaded as `narration/<slug>/v<N>.mp3`, and the record is written with `version` N (the old version plus one). Then build again: the fingerprints match and the player is added.
+
+The slug is the article's `data-narrator-article` value when it has one, else the page path relative to `pages`, without `.html`, slashes to `-` (`writing/figma.html` → `writing-figma`). A slug is lowercase letters, digits and hyphens (`^[a-z0-9][a-z0-9-]*$`) and names one article: a bad or repeated slug, on any page, fails the run before anything is spent, naming the pages. `--only <slug>` narrates that one. `--dry-run` lists what would be narrated, its characters and the most it can cost (at most one credit per character) and spends nothing. A record that is not valid JSON fails the run, naming the file.
+
+It needs `jsdom` (an optional peer: `npm install -D jsdom`) and, for ElevenLabs, `ELEVENLABS_API_KEY` in the environment. The key is sent as `xi-api-key` and never written anywhere.
+
+### narrator.config.json
+
+In the project root.
+
+| Key | What it is |
+|---|---|
+| `pages` | The generated HTML: a folder, one file, or a glob (`dist/**/*.html`) |
+| `records` | The folder for `<slug>.json` records |
+| `provider` | `elevenlabs`. A provider is a file `narrate-<provider>.js` beside the command |
+| `model` | The provider's model, e.g. `eleven_multilingual_v2` |
+| `voice` | The provider's voice id |
+| `upload` | `{ "type": "folder", "dir": "assets/audio", "publicBase": "/assets/audio" }` writes the mp3 into the site; `{ "type": "r2", "bucket": "…", "publicBase": "https://…" }` runs `wrangler r2 object put <bucket>/narration/<slug>/v<N>.mp3 --file … --content-type audio/mpeg --cache-control "public, max-age=31536000, immutable" --remote`, with the project's own wrangler run by Node (npx only when it is not installed). A failed upload keeps the paid-for mp3 and prints its path |
+
+A missing or malformed key fails before anything is spent, with every problem listed.
+
+### Providers
+
+`scripts/narrate-elevenlabs.js` (shipped flat in `dist/tools/`) calls `POST /v1/text-to-speech/{voice}/with-timestamps`, which returns the audio and a per-character alignment in one response. Only voices that return timings qualify, so there is no alignment step. Ported from the Narrator app's `worker/convert.js`:
+
+- blocks are packed into requests up to the model's limit and never split; the previous and next chunks go along as `previous_text` / `next_text` (500 characters each, unbilled) for prosody across a seam
+- words are derived by walking the character alignment once: whitespace ends a word, a word's start is its first character's, its end its last's
+- every request asks for `output_format=mp3_44100_128`, constant 128 kbps, so a chunk lasts its byte length / 16,000 seconds; each chunk's timings are offset by the length of the audio before it, trailing silence included, not by its last character's end
+- an alignment whose characters do not spell the text sent fails the run before any record is written; offsets count UTF-16 units, as the walker's do, so an emoji cannot shift the words after it
+- offsets become block-relative and chunk audio is concatenated
+- one retry after 5 seconds on a 429; requests run one at a time
+
+A future provider is another `narrate-<provider>.js` exporting `narrate({ blocks, model, voice })` → `{ audio, blocks, duration }`.
+
+---
+
+## Accessibility
+
+- Every control is a real `<button>` with an `aria-label`; play/pause swaps its label between Play and Pause (no `aria-pressed`). The card is a region named "Listen to this article".
+- The scrubber is a native range: arrow keys step a second, Home and End jump, and its value reads as "1 minute 23 seconds of 4 minutes 56 seconds". While it has focus and the audio plays, its value is not rewritten on every tick (a screen reader would read each one); it catches up on focus, input, pause and seek. The visible times carry `aria-hidden="true"`: the scrubber already says them.
+- Dim the rest dims to `0.61`, the lowest opacity that keeps body text at 4.5:1 in light and dark (the ratios are in `narrator.css`). It never dims what holds focus, a nested player, or a caption (`figcaption`, `[class*="caption"]`), whose `--text-faded` would fall below AA.
+- A failure is said in a `role="status"` line inside the card, once.
+- Forced colours: Shade draws a `Highlight` outline, and the word uses `Highlight` / `HighlightText`.
+- Anchors and focus land below the sticky card (`scroll-padding-top`); on a screen under 30rem tall the card scrolls with the page instead of covering it.
+- The speed menu is [Dropdown](/components/dropdown.html)'s keyboard menu: arrows, typeahead, Escape. The settings panel is a disclosure, not a menu: focus stays on its button when it opens, it is a group named by its title, "While it reads", and Tab reaches each of its four switches and the Stop listening button: native checkboxes with `role="switch"`, each named by its label and described by its hint.
+- Highlights add no roles, labels or live regions, and never change the DOM: the page is its own transcript (WCAG 1.2.1). The highlight is an addition to the text, never the only signal.
+- No autoplay; a click on the text seeks only while the narration plays, so it never starts audio.
+- Visible focus is the engine's ring on every control.
+
+---
+
+## Usage rules
+
+**Do**
+
+- Mark only prose as spoken; leave figures, code and embeds unmarked
+- Narrate from the built page, never the markdown
+- Leave the player out when the fingerprints differ
+
+**Don't**
+
+- Don't wrap words in spans for highlighting
+- Don't select spoken blocks with `> *`: mark them
+- Don't edit a record by hand: run `bd-narrate`
+
+---
+
+## CSS reference
+
+This section documents how the component is built. For usage, see the sections above.
+
+### Tokens
+
+| Token | Default | What it controls |
+|---|---|---|
+| `--narrator-faded-opacity` | `0.61` | How far Dim the rest dims what is not being spoken: the lowest that keeps body text at 4.5:1 |
+| `--narrator-card-radius` | `var(--radius-surface)` | The card's corners |
+| `--narrator-card-shadow` | `0 8px 32px var(--black-alpha-20)`, dark `0 8px 40px var(--black-alpha-60)` | The card's lift (Dialog's, in both modes), and the return pill's |
+
+Set on `.narrator` and `[data-narrator-article]`; re-point them there in `theme.css`. A brand that lightens its text or darkens its ground re-measures the faded opacity. Colours are the engine's: `--background-faded` for the wash, `--background-darker` for the line, `--mark-background` and `--mark-color` (the `<mark>` pair) for the word, `--status-danger` for the error line. The script writes `--narrator-height` on the root element.
+
+### Selectors
+
+| Selector | Purpose |
+|---|---|
+| `.narrator` | The player: sticky at the top of the reading column (`top: --scroll-offset + --space-s`, `z-index: --z-bar`); hidden until `.is-ready`; scrolls with the page under `max-height: 30rem` |
+| `html:has(.narrator.is-ready)` | `scroll-padding-top: --narrator-height + --space-s`, on top of the headings' own `scroll-margin-top` |
+| `.narrator-status` | The error line: `--body-s-size`, `--status-danger`; `.visually-hidden` while empty |
+| `.narrator-card`, `-scrub`, `-scrubber`, `-time`, `-controls`, `-transport`, `-options`, `-play`, `-speed-label` | The card's parts |
+| `.narrator-return` | The "Back to the narration" pill, hung under the card |
+| `[data-narrator-shade] .is-speaking` | Shade: a `--background-faded` wash, drawn as a spread shadow so nothing moves |
+| `[data-narrator-dim].is-playing > …` | Dim: every other child of the article dims (not the player, what holds it, or what holds focus); a list holding the speaking item dims its other items instead; a figure dims but its caption does not |
+| `::highlight(narrator-word)` | Word: `--mark-background` behind `--mark-color` |
+| `@media (forced-colors: active)` | Shade: a `Highlight` outline; word: `Highlight` / `HighlightText` |
+
+### Key rules
+
+**On a phone** (`pointer: coarse`, under 48rem and taller than 30rem; a shorter screen keeps the card, which scrolls with the page), once played, the card becomes a bar docked to the bottom of the screen, where the thumb is and clear of a site's pinned header (Figma, Approved, guide 3). Two rows: the scrubber with elapsed and total either side (padded 12 at the sides, `--space-m` above, 4 below; the played part shows; the thumb only on keyboard focus or while dragged; the scrubber is a 24px target, 48px on touch reaching into the space around the row, and its line thickens from 4px to 8px while pressed), then 1× on the left, back 15, play (round, filled) and forward 15 dead centre, and settings on the right. 1× and settings each fill one side, so play stays centred. Side padding drops to 8 below 360px. A message sits between the two rows. The script moves the player to `<body>` while it is a bar, and back before a page change, because a size container (the docs site's main column) traps a fixed child. The row's place in the article is held by an outlined slot of its height (`.narrator-slot`, dashed `--border-faded`, "Playing in the player below"), so the text does not jump.
+
+On the phone the same panel is **the drawer** (guide 5): docked above the bar at the page's width, as tall as its content up to the whole screen above the bar (so it does not scroll; only a screen too short for it scrolls), square, with no backdrop, so the narration and the page carry on. It holds a grip (a 40×4 pill on a 32px strip that stays at the top while the drawer scrolls; the drawer follows a swipe down it), the title "While it reads" and the same four switches and Stop listening. Speed is not in it: it is the 1× on the bar. The button is the drawer's toggle (`aria-expanded`, `aria-controls`); while it is open its icon becomes close, its fill Faded and its name "Close settings". Escape, the button, a swipe down the grip, or focus leaving the player closes it (a tap on plain text does not), and focus inside returns to the button. It sits inside the card, so it belongs to the player's region. The "Back to the narration" pill hides while it is open. Scrolling inside the drawer does not suspend Follow along. Plain surface (a step lighter than the page in dark) with a `--border-faded` top edge and the card's shadow, `--narrator-card-shadow`, which stops at the bar.
+
+The bar runs to the screen's bottom edge and pads itself by `env(safe-area-inset-bottom)` plus `--narrator-bar-clearance` (`--space-4xl`), the room for Safari's floating address bar; `env()` is 0 unless the page sets `viewport-fit=cover`. `scroll-padding-bottom`, the body's bottom padding and the toast offset keep anchors, the page's end and toasts clear of it, and Follow along's readable area stops above it.
+
+**Before play** (every layout, the phone included) the card is one compact row in the article: the round play button, "Listen to this article" (`--body-m-size`, semibold, `--text-primary`) and the length ("4 min 56 s", `--body-s-size`, `--text-secondary`), padded `--space-m` with `--space-xl` on the right. The words are `aria-hidden`; the play button carries them, as "Listen to this article, 4 minutes 56 seconds". On a phone it runs the column's width, padded `--space-s` with `--space-m` on the right; nothing is fixed to the screen, so a reader who only wants to read scrolls freely. The first play opens it into the full player (`.is-opened`) for the rest of the page: on desktop the card, which then pins when scrolled past; on a phone straight into the bottom bar, fixed at once. Only an opened player pins or docks.
+
+**Switching it on.** A page asks for narration with `narrator: true` in its front matter (optional `narrator-slug`, else the page's path with `/` as `-`, so `brand/about.html` is `brand-about`; two pages on one slug fail the build). On every build the generator marks the spoken blocks (paragraphs, headings, list items, quotes and callouts; never code blocks, figures, captions, tables, embeds, galleries, videos, other asides or anything marked `data-narrator-skip`; inline code in a sentence is spoken), fingerprints the article with the same walker `bd-narrate` and the player use, and adds the player before the article only when `<records>/<slug>.json` matches. Otherwise the build warns, naming the page. The author's loop:
+
+1. Set `narrator: true` and build.
+2. `npx bd-narrate` (costs ElevenLabs credits; `--dry-run` prints the count first).
+3. Build again: the player appears.
+
+Edit the text later and the build warns that the narration is out of date until step 2 runs again. `narrator.config.json` at the site root names `records` (where records are written) and, optionally, `recordsUrl` (where the site serves them; default `/<records>`). A site with its own generator calls the same helper from the package, `dist/docs-kit/narrator-page.js`: `narratePage(bodyHtml, { slug, recordsDir, recordsUrl, silent, silentDefaults })` (`silent` adds selectors to the built-in list, `silentDefaults` replaces it) returns the marked `html` (the player first when it matches, its record URL versioned `?v=<n>`), `articleAttr` for the element that holds the body, a `status` and a `message`. It needs `jsdom`, as `bd-narrate` does.
+
+**States** (Figma 69), across the Listen row, the card and the bar; play carries the large icon in every one:
+
+| State | What shows |
+|---|---|
+| Starting up | Play stays filled with a spinner in place of its icon (a ring in the button's ink on a 20% track; a static two-tone ring in forced colours); `aria-busy`, and its name stays the action ("Pause" while it tries to play), so a focused button does not change name on every stall; the Listen row's second line reads "Loading…" |
+| Continue listening | A saved place for the recording (`bd-narrator-place:<audio>`, kept on pause, when the tab hides or closes, and on a page change, dropped at the end, offered only away from the first and last 5 seconds): the row reads "Continue listening" / "From 2:10 of 4:56", and play starts there |
+| Back to the voice | Following suspended while it plays: a "Back to the voice" button with `arrow-up` or `arrow-down`, pointing at the speaking block, above the pinned card or bar |
+| Waiting on the connection | A mid-play stall (`waiting`): the spinner over pause, the time holds; after 5 seconds offline, the offline message |
+| Finished | Play shows `replay` ("Listen again"); the row reads "Listen again" / the length |
+| Offline before play | Play is `aria-disabled` (still in the tab order) and described by the message; "You're offline. Narration needs a connection." with `cloud-offline`, in `--text-secondary` |
+| Offline mid-play | What has loaded plays, then "You're offline. Press play when you're back." with `cloud-offline`, `--text-secondary` |
+| Didn't load | "The narration didn't load. Reload the page to try again." with `close-circled`, in `--status-danger` |
+| Couldn't start | "The narration couldn't start. Press play to try again." with `warning`, in `--status-danger` |
+| Out of date | The record's fingerprint (SHA-256 of the spoken text, checked in the browser where it can hash, else the block count) no longer matches. Readers still get the player when the blocks line up (a script on the live page, tabs hiding a panel or an anchor injector, can change the text after the build) and the console warns; a different block count hides it. On `localhost` the player stays hidden and a dashed note where the row would be, "Only you can see this, in local preview" / "Narration for this page is out of date: the text changed since it was recorded. Run npx bd-narrate, then build again." |
+
+A message is a 16px icon (`--icon-size-xs`) before the text, centred against the text block, 6px apart, 14px at `--line-height-l`, in the player's `role="status"` region; it stays until fixed, never a toast. On an opened player it has `--space-s` above it; on the phone bar it sits above the controls.
+
+**Stop listening** (Erlen, 20 Dec 2026) ends the panel: a full-width Faded button, with no divider, worded apart from the settings button's close. One tap closes settings, pauses with the place kept, clears the shaded paragraph and the marked word, takes the bar away and returns the player to the Listen row in the article, which then offers "Continue listening". Focus goes to its play button without moving the page. No confirmation: pressing play undoes it, carrying on from the same place. While playing, the phone bar always stays and the desktop card always pins when scrolled past: there is no setting to unpin it, because that took the only pause control out of view mid-listen.
+
+**On desktop** the card rests in the article where the author puts it, in the reading column, with no shadow. Once it has scrolled up out of view while audio plays, the script pins it (`.is-pinned`) to the bottom of the screen at the column's width and place, `--space-xl` above the edge (plus the safe area), with `--narrator-card-shadow`; the root keeps the card's height (`--narrator-rest-height`) so the article does not jump, and `scroll-padding-bottom` keeps focus clear of it. Scrolling back up to its place puts it back. A paused or never-started card does not pin, but a pinned card stays pinned through a pause, so its play button stays to hand. The phone bar never pins: it is docked already. The "Back to the narration" pill sits inside the card, so it rises above a pinned card. Follow along measures the card wherever it is. `::highlight()` can only change colour, background, underline and text shadow, so a theme's highlight can never move text.
 
 ### Nav
 
@@ -14775,6 +15109,203 @@ The tooltip defines no component tokens. It reads the inverted semantic tokens, 
 | `[data-tooltip-position="right"]::before` | Right placement |
 | `button[data-tooltip]`, `a[data-tooltip]`, `.button[data-tooltip]` | Overrides cursor to `pointer` for interactive elements |
 
+### Word Search
+
+A word search card that a site fills with its own levels and themes. Each level turns up one thing a player can see (more directions, longer words, harder spare letters), and the theme changes from level to level. The `.word-search` class is required, `data-size` picks the grid, and the card needs JavaScript (`assets/js/word-search.js`, plus `assets/js/accordion.js` for How to play).
+
+The difficulty ramp and the themes live in the site, not in the engine, so tuning a level after launch is an edit to the site's own JSON and never waits for an engine release.
+
+---
+
+## Anatomy
+
+| Axis | Mechanism | Example |
+|---|---|---|
+| Size | `data-size` | `data-size="narrow"` |
+| Levels and themes | JSON inside the card | `<script type="application/json">` |
+| State | classes the script sets | `.is-paused`, `.is-over` |
+
+| Size | Grid | Words | Where it fits |
+|---|---|---|---|
+| `small` (default) | 7 × 7 | 5 | A box on a homepage or article page |
+| `narrow` | 7 across × 11 down | 6 | A column, or a phone |
+| `large` | 12 × 12 | 8 | A page of its own |
+
+The card has four parts, 8px apart, built by the script:
+
+1. **Header**: "Word search", the theme as the title, the theme's description.
+2. **Game**: the level, the timer (also the play and pause button), and the grid. A paused grid is covered by a button that resumes it.
+3. **Hidden words**: the heading with a count, and the words in two even columns. At the end the heading reads Solved or Level over, and the result and a Play level button take the list's place.
+4. **How to play**: a compact accordion, open on a first visit and closed after.
+
+---
+
+## Basic usage
+
+```html
+<div class="word-search" data-size="small">
+  <script type="application/json">
+  {
+    "storageKey": "my-site-word-search",
+    "ramp": [
+      { "directions": "across-down", "longest": 5, "filler": "random" },
+      { "directions": "diagonals",   "longest": 5, "filler": "random", "note": "Diagonals join in." },
+      { "directions": "diagonals",   "longest": 7, "filler": "random", "note": "Longer words." },
+      { "directions": "all",         "longest": 7, "filler": "random", "note": "Words run backwards too." },
+      { "directions": "all",         "longest": 7, "filler": "words",  "note": "The spare letters get harder." }
+    ],
+    "themes": [
+      {
+        "title": "Anatomy of Type",
+        "description": "Every letter is made of small parts, and each one has a name. Can you find them?",
+        "words": ["Serif", "Stem", "Bowl", "Ear", "Spine", "Tail", "Counter", "Bracket", "Apex", "Arm", "Leg"]
+      }
+    ]
+  }
+  </script>
+</div>
+
+<script src="/assets/js/accordion.js"></script>
+<script src="/assets/js/word-search.js"></script>
+```
+
+The script builds the card inside the `.word-search` on DOMContentLoaded and on `bd:after-nav`. Nothing else goes inside it.
+
+---
+
+## The data
+
+### `ramp`: what each level turns up
+
+One entry per level. Level 1 uses the first entry; past the last entry, the last one holds and only the theme changes.
+
+| Key | Values | What it sets |
+|---|---|---|
+| `directions` | `"across-down"`, `"diagonals"`, `"all"` | Across and down only; plus the two diagonals that read left to right; all eight, backwards too |
+| `longest` | a number | The longest word this level may use (a size never fits more than its grid) |
+| `filler` | `"random"`, `"words"` | Spare letters from A to Z, or from the hidden words' own letters (harder: the spare letters look like the answers) |
+| `note` | text, optional | One sentence on what changed, shown in the result when this level opens ("Diagonals join in.") |
+
+### `themes`: what each level is about
+
+Themes cycle: level 1 takes the first, level 2 the second, and round again.
+
+| Key | Rule |
+|---|---|
+| `title` | The card's title. 32 characters at most, so it never runs past two lines |
+| `description` | Two lines under the title, 80 characters at most, in plain words someone new to the subject understands. Never name a hidden word |
+| `words` | At least 8, and at least 5 of them 7 letters or fewer, so the small grid always fills. Written as they should appear in the list; the grid uses the letters A to Z only |
+
+### `storageKey`
+
+Where the player's level is saved in the browser. One counter per site, shared by every size, so finishing level 1 in a box opens level 2 on the page of its own. Defaults to `"word-search"`; give each site its own.
+
+### What the engine guarantees
+
+- **The same level, size and theme always give the same grid**, so everyone on a level sees the same puzzle.
+- **Every word appears exactly once.** A grid where a word turns up twice by accident is thrown away and built again.
+- **A size takes as many of the theme's words as fit**, picked by the level's seed, and lists them in the order the theme gives them. If a theme has too few words for a size at a level's length, the card shows fewer and warns in the console.
+- **Author mistakes are named in the console**: a theme over 32 characters, a description over 80, too few words, an unknown `directions` value. No ramp or no themes, or JSON that does not parse, leaves the card empty with an error.
+
+---
+
+## Playing
+
+- **Find:** drag across a word from either end, or tap its first letter and then its last. The run snaps to the nearest straight line, the cells fill and a 2px outline runs round them. A word found gets a pen capsule and is struck through in the list.
+- **Miss:** the run fades out where it is. Nothing on the card moves; screen readers hear "Rat isn't one of the hidden words. Keep looking."
+- **Show:** tap a word in the list to see where it hides. It gets a dashed capsule and counts as shown, not found.
+- **Timer:** starts on the play button, the first letter touched, or the first word shown. The timer is the pause button; leaving the tab pauses it too. While paused, a cover hides the grid so the clock stays fair; the whole cover resumes it.
+- **End:** finding or showing the last word ends the level. All found: the heading reads Solved and the result gives the time and the next level's theme. Any shown: Level over, with the count found. Either way the next level is saved and opens with Play level.
+
+---
+
+## JavaScript
+
+`assets/js/word-search.js` (v1.0.0) renders and runs every `.word-search` on the page. It initialises on DOMContentLoaded and on `bd:after-nav`, guarded by `data-word-search-bound`, so a double run is harmless.
+
+```js
+window.initWordSearch();                 // every card on the page
+window.initWordSearch(container);        // cards inside a container, or the card itself
+window.initWordSearch.engine.validate(data);              // check a site's data before shipping it
+window.initWordSearch.engine.buildLevel(data, 3, "small"); // the puzzle for a level and size
+```
+
+It needs `assets/js/accordion.js` on the page for How to play to open and close; without it, the section shows but does not toggle.
+
+### Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves between the timer, the grid (one stop), the words and How to play |
+| Arrow keys | Move the focus ring across the grid |
+| Home / End | First or last letter in the row |
+| Enter or Space | Starts a word at the focused letter; pressed again, ends it at the focused letter |
+| Tap, then tap | A pointer can do the same: a tap starts a word, a second tap on another letter ends it |
+| Escape | Drops the word being marked |
+
+---
+
+## Accessibility
+
+- The grid is a `role="grid"` of `gridcell`s with one tab stop (a roving `tabindex`), labelled with its size ("Letters, 7 across and 7 down").
+- No word needs a drag (WCAG 2.5.7): a tap on one letter starts a run and a tap on another ends it, and the keyboard does the same with Enter, the arrows and Enter. The grid is `aria-multiselectable`, the run's letters carry `aria-selected`, and its description is the How to play text.
+- Letters inside a found or shown word say so in their label ("S, found"), because the pen marks are hidden from screen readers.
+- Finds, misses, shown words and the end of a level are spoken through a polite `role="status"` region only. Nothing appears or moves on screen, so the layout never jumps.
+- The timer button carries "Start", "Pause" or "Resume" as text for screen readers next to the time. The paused grid is `inert` and the cover is one button.
+- The selection outline is the text colour, at 3:1 against the light fill. Found and shown words are marked by line style (solid, dashed) as well as colour.
+- A new level moves focus to its title. When the last word ends a level from the grid, the list or the timer, focus moves to Play level. A pause that hides the grid moves focus to the cover, so it never falls to the page.
+- Grid cells are smaller than the house 44px: about 38px on a 300px small or narrow card, which passes the 24px minimum. The large grid has 12 columns, so its cells drop below 24px on a card narrower than about 340px: place large only where the card is at least 360px wide, and use narrow on a phone.
+- Under forced colours the pen marks draw in `Highlight`, the selection keeps an outline and the words keep a border.
+
+---
+
+## Usage rules
+
+**Do:**
+- Give each site its own `storageKey`.
+- Write theme descriptions for a newcomer, and never name a hidden word in one.
+- Change difficulty by editing the site's `ramp`; change content by editing `themes`.
+- Restyle through the `--word-search-*` tokens in `theme.css`.
+
+**Don't:**
+- Don't put markup of your own inside `.word-search`; the script replaces nothing and builds after the JSON.
+- Don't use it for a quiz with right and wrong answers to submit; it is a puzzle, not a form.
+- Don't override `.word-search-*` classes to restyle; if a token is missing, add the token.
+
+---
+
+## CSS reference
+
+### Tokens
+
+| Token | Default | Purpose |
+|---|---|---|
+| `--word-search-ground` | `var(--background-primary)` | The card and the cells (a newspaper look sets a paper colour here) |
+| `--word-search-border` | `var(--border-s) solid var(--border-faded)` | The card's edge |
+| `--word-search-ink` | `var(--text-accent)` | The pen: found and shown capsules, the shown word's underline |
+| `--word-search-rule` | `var(--border-faded)` | The grid's hairlines |
+| `--word-search-select` | `var(--background-faded)` | The fill under a live drag |
+| `--word-search-hover` | `var(--background-faded)` | The tint under a pointer on a letter, a word or the paused cover |
+| `--word-search-letters` | `var(--font-primary)` | The grid's letters |
+| `--word-search-title-size` | `var(--heading-h5-size)` | The theme title |
+| `--word-search-small-size` | `var(--body-2xs-size)` | Description, count, words, result, how to play (smaller than the compact accordion's own body text, to match the card) |
+
+### Classes
+
+| Selector | What it is |
+|---|---|
+| `.word-search` | The card: flex column, 8px gaps, 16px padding |
+| `.word-search[data-size]` | `small`, `narrow`, `large`: the grid and word count (read by the script) |
+| `.word-search.is-paused` / `.is-over` | Set by the script while paused, and once the level ends |
+| `.word-search-header`, `-name`, `-title`, `-description` | The header |
+| `.word-search-game`, `-bar`, `-level`, `-timer`, `-stopped` | Level and timer row; `-stopped` is the time once the level ends |
+| `.word-search-board`, `-grid`, `-row`, `-cell` | The grid, which takes `.is-selecting` while a run is open; cells take `.is-selected`, `.is-missed`, `.is-hover`, `.is-focus` |
+| `.word-search-marks`, `-mark`, `-mark.is-shown`, `-selection` | The SVG layer of pen capsules and the live outline |
+| `.word-search-cover`, `-cover-title`, `-cover-hint` | The paused cover button |
+| `.word-search-words`, `-words-head`, `-heading`, `-count`, `-list`, `-word` | Hidden words; words take `.is-found`, `.is-shown` |
+| `.word-search-result`, `-result-text`, `-next` | The end of a level |
+| `.word-search-help` | The How to play compact accordion (`.accordion[data-size="compact"]`) |
+
 ---
 
 ## Icon System
@@ -15169,7 +15700,7 @@ Name the drawing, not the job. An edit button uses `pencil`, a measure button `r
 
 The full brand icon set, grouped by job. The `data-icon` value is the name to use with the wrapper, the shorthand and the sprite. These tables are where the set is named and grouped: the Icon Library takes its categories from them, and the build warns when an icon in `assets/images/svg-icons/` has no row here.
 
-`3d`, `accessibility`, `accessibility-circled`, `ad-inline`, `ad-left`, `ad-right`, `ad-top`, `add`, `add-circled`, `add-squared`, `align-bottom`, `align-center`, `align-center-edge`, `align-left`, `align-left-edge`, `align-middle`, `align-right`, `align-right-edge`, `align-top`, `anchor-point`, `animation`, `ar`, `archive`, `arrow-corner-up-right`, `arrow-down`, `arrow-down-circled`, `arrow-down-from-line`, `arrow-down-left`, `arrow-down-long`, `arrow-down-right`, `arrow-down-to-line`, `arrow-left`, `arrow-left-circled`, `arrow-left-long`, `arrow-left-to-line`, `arrow-right`, `arrow-right-circled`, `arrow-right-long`, `arrow-right-to-line`, `arrow-turn-down-left`, `arrow-turn-down-right`, `arrow-turn-up-left`, `arrow-turn-up-right`, `arrow-up`, `arrow-up-circled`, `arrow-up-from-line`, `arrow-up-left`, `arrow-up-long`, `arrow-up-right`, `arrow-up-right-circled`, `arrow-up-to-line`, `aspect-ratio`, `back-arrow`, `bell`, `bleed`, `blocks`, `bold`, `bolt`, `book`, `book-cover`, `book-open`, `book-text`, `bookmark`, `border-width`, `browser`, `browser-stack`, `bulb`, `bullseye`, `calendar`, `cart`, `chart`, `chat`, `chat-bubble`, `chat-round`, `chat-sparkle`, `check`, `check-circled`, `check-filled-circled`, `check-squared`, `checklist`, `chess-knight`, `chess-pawn`, `chevron-down`, `chevron-down-circled`, `chevron-down-large`, `chevron-left`, `chevron-left-circled`, `chevron-left-large`, `chevron-right`, `chevron-right-circled`, `chevron-right-large`, `chevron-up`, `chevron-up-circled`, `chevron-up-large`, `chevrons-down`, `chevrons-left`, `chevrons-left-right`, `chevrons-right`, `chevrons-up`, `chevrons-up-down`, `circle`, `circle-dashed`, `clock`, `close`, `close-circled`, `close-filled-circled`, `close-full`, `close-large`, `close-squared`, `code`, `cog`, `columns`, `compass`, `component`, `contrast`, `contrast-reverse`, `copy`, `corner-radius`, `credit-card`, `crop`, `crosshair`, `cursor`, `cursor-arrow`, `cursor-click`, `cursor-path`, `cursor-pointer`, `cursor-ripple`, `design`, `desktop`, `direction-circled`, `distribute-horizontal`, `distribute-vertical`, `download`, `drag`, `droplet`, `easel`, `ellipsis`, `ellipsis-circled`, `ellipsis-large`, `ellipsis-large-vertical`, `ellipsis-vertical`, `exclamation-circled`, `exclamation-hexagoned`, `exclude`, `external-link`, `eye`, `eye-off`, `facebook`, `fast-forward`, `file`, `file-audio`, `file-css`, `file-doc`, `file-doc-dollar`, `file-doc-pound`, `file-font`, `file-html`, `file-image`, `file-json`, `file-md`, `file-pdf`, `file-svg`, `file-txt`, `file-video`, `file-x`, `filter`, `flag`, `flame`, `flip-horizontal`, `flip-vertical`, `folder`, `folder-open`, `folder-zip`, `font-size`, `full-screen`, `game`, `gamepad`, `github`, `globe`, `grid`, `group`, `headphones`, `heart`, `height`, `hexagon`, `home`, `image-frame`, `info-circled`, `instagram`, `intersect`, `italic`, `key`, `keyboard`, `laptop`, `layer-add`, `layer-back`, `layer-front`, `layers-merge`, `line`, `line-dashed`, `link`, `linkedin`, `list`, `list-123`, `list-abc`, `lock`, `login`, `logout`, `loop`, `loop-reverse`, `mail`, `map`, `mask`, `menu`, `mic`, `mic-off`, `minus`, `minus-circled`, `minus-squared`, `mobile`, `mobile-video`, `moon`, `moon-sun`, `motion`, `music-note`, `news`, `numbers`, `opacity`, `open-full`, `padding`, `padding-horizontal`, `padding-vertical`, `page`, `page-check`, `paint-bucket`, `paintbrush`, `partner`, `pause`, `pause-circled`, `pause-filled`, `pencil`, `pencil-draw`, `percent`, `photo`, `photo-caption`, `photo-x`, `photos`, `pie-10-circled`, `pie-100-circled`, `pie-25-circled`, `pie-50-circled`, `pie-75-circled`, `pin`, `play`, `play-circled`, `play-filled`, `power`, `present`, `qr-code`, `qr-code-scan`, `question-circled`, `record`, `reddit`, `refresh`, `repeat-one`, `repost`, `return-arrow`, `return-key`, `rewind`, `rotate`, `rows`, `ruler`, `search`, `search-large`, `search-scan`, `section`, `selection`, `send`, `shapes`, `share`, `shield`, `shopping-bag`, `shopping-bag-check`, `sidebar-left-close`, `sidebar-left-open`, `sidebar-right-close`, `sidebar-right-open`, `skip-back-10`, `skip-back-15`, `skip-back-5`, `skip-forward-10`, `skip-forward-15`, `skip-forward-5`, `skip-next`, `skip-previous`, `sliders`, `sliders-vertical`, `smile`, `sound`, `sound-low`, `sound-off`, `sound-on`, `sparkle`, `sparkle-large`, `spotify`, `square`, `square-dashed`, `square-filled`, `square-half`, `square-rounded-dashed`, `squeeze-vertical`, `stack`, `stacked`, `star`, `sticky-bottom`, `sticky-top`, `stop`, `stop-circled`, `substack`, `subtract`, `sun`, `sun-2`, `sun-moon`, `swap`, `swords`, `t-shirt`, `tablet`, `tag`, `tag-rotated`, `tap`, `tap-ripple`, `terminal`, `text`, `text-cursor`, `thumbs-down`, `thumbs-up`, `tiktok`, `toggle-off`, `toggle-on`, `trash`, `trending-up`, `triangle`, `underline`, `ungroup`, `union`, `unlock`, `upload`, `user`, `user-add`, `user-circled`, `users`, `users-three`, `video`, `warning`, `width`, `x`, `youtube`, `zoom-in`, `zoom-out`
+`3d`, `accessibility`, `accessibility-circled`, `ad-inline`, `ad-left`, `ad-right`, `ad-top`, `add`, `add-circled`, `add-squared`, `align-bottom`, `align-center`, `align-center-edge`, `align-left`, `align-left-edge`, `align-middle`, `align-right`, `align-right-edge`, `align-top`, `anchor-point`, `animation`, `ar`, `archive`, `arrow-corner-up-right`, `arrow-down`, `arrow-down-circled`, `arrow-down-from-line`, `arrow-down-left`, `arrow-down-long`, `arrow-down-right`, `arrow-down-to-line`, `arrow-left`, `arrow-left-circled`, `arrow-left-long`, `arrow-left-to-line`, `arrow-right`, `arrow-right-circled`, `arrow-right-long`, `arrow-right-to-line`, `arrow-turn-down-left`, `arrow-turn-down-right`, `arrow-turn-up-left`, `arrow-turn-up-right`, `arrow-up`, `arrow-up-circled`, `arrow-up-from-line`, `arrow-up-left`, `arrow-up-long`, `arrow-up-right`, `arrow-up-right-circled`, `arrow-up-to-line`, `aspect-ratio`, `back-arrow`, `bell`, `bleed`, `blocks`, `bold`, `bolt`, `book`, `book-cover`, `book-open`, `book-text`, `bookmark`, `border-width`, `browser`, `browser-stack`, `bulb`, `bullseye`, `calendar`, `cart`, `chart`, `chat`, `chat-bubble`, `chat-round`, `chat-sparkle`, `check`, `check-circled`, `check-filled-circled`, `check-squared`, `checklist`, `chess-knight`, `chess-pawn`, `chevron-down`, `chevron-down-circled`, `chevron-down-large`, `chevron-left`, `chevron-left-circled`, `chevron-left-large`, `chevron-right`, `chevron-right-circled`, `chevron-right-large`, `chevron-up`, `chevron-up-circled`, `chevron-up-large`, `chevrons-down`, `chevrons-left`, `chevrons-left-right`, `chevrons-right`, `chevrons-up`, `chevrons-up-down`, `circle`, `circle-dashed`, `clock`, `close`, `close-circled`, `close-filled-circled`, `close-full`, `close-large`, `close-squared`, `cloud-offline`, `code`, `cog`, `columns`, `compass`, `component`, `contrast`, `contrast-reverse`, `copy`, `corner-radius`, `credit-card`, `crop`, `crosshair`, `cursor`, `cursor-arrow`, `cursor-click`, `cursor-path`, `cursor-pointer`, `cursor-ripple`, `design`, `desktop`, `direction-circled`, `distribute-horizontal`, `distribute-vertical`, `download`, `drag`, `droplet`, `easel`, `ellipsis`, `ellipsis-circled`, `ellipsis-large`, `ellipsis-large-vertical`, `ellipsis-vertical`, `exclamation-circled`, `exclamation-hexagoned`, `exclude`, `external-link`, `eye`, `eye-off`, `facebook`, `fast-forward`, `file`, `file-audio`, `file-css`, `file-doc`, `file-doc-dollar`, `file-doc-pound`, `file-font`, `file-html`, `file-image`, `file-json`, `file-md`, `file-pdf`, `file-svg`, `file-txt`, `file-video`, `file-x`, `filter`, `flag`, `flame`, `flip-horizontal`, `flip-vertical`, `folder`, `folder-open`, `folder-zip`, `font-size`, `full-screen`, `game`, `gamepad`, `github`, `globe`, `grid`, `group`, `headphones`, `heart`, `height`, `hexagon`, `home`, `image-frame`, `info-circled`, `instagram`, `intersect`, `italic`, `key`, `keyboard`, `laptop`, `layer-add`, `layer-back`, `layer-front`, `layers-merge`, `line`, `line-dashed`, `link`, `linkedin`, `list`, `list-123`, `list-abc`, `lock`, `login`, `logout`, `loop`, `loop-reverse`, `mail`, `map`, `mask`, `menu`, `mic`, `mic-off`, `minus`, `minus-circled`, `minus-squared`, `mobile`, `mobile-video`, `moon`, `moon-sun`, `motion`, `music-note`, `news`, `numbers`, `opacity`, `open-full`, `padding`, `padding-horizontal`, `padding-vertical`, `page`, `page-check`, `paint-bucket`, `paintbrush`, `partner`, `pause`, `pause-circled`, `pause-filled`, `pencil`, `pencil-draw`, `percent`, `photo`, `photo-caption`, `photo-x`, `photos`, `pie-10-circled`, `pie-100-circled`, `pie-25-circled`, `pie-50-circled`, `pie-75-circled`, `pin`, `play`, `play-circled`, `play-filled`, `power`, `present`, `qr-code`, `qr-code-scan`, `question-circled`, `record`, `reddit`, `refresh`, `repeat-one`, `replay`, `repost`, `return-arrow`, `return-key`, `rewind`, `rotate`, `rows`, `ruler`, `search`, `search-large`, `search-scan`, `section`, `selection`, `send`, `shapes`, `share`, `shield`, `shopping-bag`, `shopping-bag-check`, `sidebar-left-close`, `sidebar-left-open`, `sidebar-right-close`, `sidebar-right-open`, `skip-back-10`, `skip-back-15`, `skip-back-5`, `skip-forward-10`, `skip-forward-15`, `skip-forward-5`, `skip-next`, `skip-previous`, `sliders`, `sliders-vertical`, `smile`, `sound`, `sound-low`, `sound-off`, `sound-on`, `sparkle`, `sparkle-large`, `spotify`, `square`, `square-dashed`, `square-filled`, `square-half`, `square-rounded-dashed`, `squeeze-vertical`, `stack`, `stacked`, `star`, `sticky-bottom`, `sticky-top`, `stop`, `stop-circled`, `substack`, `subtract`, `sun`, `sun-2`, `sun-moon`, `swap`, `swords`, `t-shirt`, `tablet`, `tag`, `tag-rotated`, `tap`, `tap-ripple`, `terminal`, `text`, `text-cursor`, `thumbs-down`, `thumbs-up`, `tiktok`, `toggle-off`, `toggle-on`, `trash`, `trending-up`, `triangle`, `underline`, `ungroup`, `union`, `unlock`, `upload`, `user`, `user-add`, `user-circled`, `users`, `users-three`, `video`, `warning`, `width`, `x`, `youtube`, `zoom-in`, `zoom-out`
 
 ---
 

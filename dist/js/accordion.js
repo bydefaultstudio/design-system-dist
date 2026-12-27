@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /**
  * Accordion component
  * Initialises all .accordion containers on the page.

@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /* =====================================================================
  * DOCS-SITE STYLES
  * =====================================================================
@@ -1553,6 +1553,15 @@ hr {
 .back-to-top-wrapper.is-visible {
   opacity: 1;
   visibility: visible;
+}
+
+/* Narrator's phone bar is fixed to the bottom (moved to <body>) and holds
+   the player's own controls: back to top steps aside while it is docked,
+   and while the narration settings are open. */
+html:has(body > .narrator.is-opened) .back-to-top-wrapper.is-visible,
+html:has(.narrator-drawer:not([hidden])) .back-to-top-wrapper.is-visible {
+  opacity: 0;
+  visibility: hidden;
 }
 
 

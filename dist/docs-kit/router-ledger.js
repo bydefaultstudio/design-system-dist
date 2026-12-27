@@ -105,6 +105,11 @@ module.exports = {
     strategies: ["self-registered"],
     note: "per-rating dataset.ratingBound guard; state re-derived from data-value",
   },
+  "word-search.js": {
+    strategies: ["self-registered"],
+    init: "initWordSearch",
+    note: "starts itself on DOMContentLoaded and bd:after-nav, idempotent per card (data-word-search-bound); once the card leaves the page its timer interval and visibilitychange listener remove themselves on their next run",
+  },
   "cell-input.js": {
     strategies: ["self-registered"],
     note: "per-block dataset.cellInputBound guard; cells rebuilt from data-format, painted from input value",
@@ -295,6 +300,15 @@ module.exports = {
     strategies: ["self-registered"],
     init: "initGallery",
     note: "starts itself on DOMContentLoaded and bd:after-nav (initGallery on the arriving container), idempotent per gallery (data-gallery-bound); on bd:before-nav it closes and removes the lightboxes it built and clears the bound flag, so a returning page rebinds cleanly",
+  },
+  "narrator-text.js": {
+    strategies: ["none"],
+    note: "the text walker narrator.js and bd-narrate share (window.bdNarratorText); pure functions, no DOM binding of its own",
+  },
+  "narrator.js": {
+    strategies: ["self-registered"],
+    init: "initNarrator",
+    note: "starts itself on DOMContentLoaded and bd:after-nav (initNarrator on the arriving container), idempotent per player (data-narrator-bound); on bd:before-nav it pauses the audio, cancels its animation frame, clears its CSS.highlights entries and window listeners, and clears the bound flag, so audio never plays on across a page change",
   },
   "bd-video.js": {
     strategies: ["self-registered"],

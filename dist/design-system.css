@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /* ─────────────────────────────
    DESIGN SYSTEM FRAMEWORK
    ───────────────────────────── */
@@ -5710,8 +5710,11 @@ details .disclosure-content {
   border-top: var(--accordion-border-top, var(--border-s) solid var(--border-faded));
 }
 
+/* --accordion-item-border is each item's own rule, read the same way as
+   --accordion-border-top, so a context with nothing below the last item (a
+   card's foot) can set it to none. */
 .accordion-item {
-  border-bottom: var(--border-s) solid var(--border-faded);
+  border-bottom: var(--accordion-item-border, var(--border-s) solid var(--border-faded));
 }
 
 
@@ -5783,6 +5786,31 @@ details .disclosure-content {
 
 .accordion-body {
   padding:  0 var(--accordion-padding-x) var(--accordion-padding-y) var(--accordion-padding-x);
+}
+
+/* -- Compact --
+   A small accordion for inside a card or a panel: no inline padding, so the
+   title lines up with the content around it, a tighter row, a 14px title and
+   a 16px icon. Re-points the same tokens a context could, so a wrapper can
+   still tune it. */
+.accordion[data-size="compact"] {
+  --accordion-padding-x: var(--space-none);
+  --accordion-padding-y: var(--space-s);
+}
+
+.accordion[data-size="compact"] .accordion-header {
+  font-size: var(--body-s-size);
+  font-weight: var(--font-weight-medium);
+  gap: var(--space-s);
+}
+
+.accordion[data-size="compact"] .accordion-header .svg-icn {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
+.accordion[data-size="compact"] .accordion-body {
+  font-size: var(--body-s-size);
 }
 
 /* The panel opens and the icon turns at once: the state changes, nothing
@@ -7169,6 +7197,13 @@ hr.xl {
   font-size: var(--font-2xs);
   color: var(--text-faded);
   white-space: normal;
+}
+
+/* A hovered or focused row lightens its ground in dark mode, which takes the
+   faded description to 4.3:1: it steps up to secondary there, in both themes,
+   where a keyboard reader is reading it. */
+.dropdown-item:is(:hover, :focus-visible, .is-hover, .is-focus) .dropdown-desc {
+  color: var(--text-secondary);
 }
 
 /* -- Trailing content (pushes to right edge) -- */
@@ -14879,6 +14914,365 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   .is-arriving > :nth-child(n) {
     animation-delay: 0ms;
+  }
+}
+
+/* ------ 58. WORD SEARCH ------
+ * A levelled word search card, rendered by word-search.js from the site's
+ * own ramp and themes. Four parts, 8px apart: header (name, theme,
+ * description), game (level, timer, grid), hidden words, how to play (a
+ * compact accordion). Found words get a pen capsule in --word-search-ink,
+ * shown words the same capsule dashed. A site restyles it through the
+ * --word-search-* tokens in its theme.css, never by overriding the classes.
+ * See cms/word-search.md.
+ */
+
+:root {
+  --word-search-ground: var(--background-primary);
+  --word-search-border: var(--border-s) solid var(--border-faded);
+  --word-search-ink: var(--text-accent);
+  --word-search-rule: var(--border-faded);
+  --word-search-select: var(--background-faded);
+  --word-search-hover: var(--background-faded);
+  --word-search-letters: var(--font-primary);
+  --word-search-title-size: var(--heading-h5-size);
+  --word-search-small-size: var(--body-2xs-size);
+}
+
+.word-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-l);
+  background: var(--word-search-ground);
+  border: var(--word-search-border);
+  border-radius: var(--radius-surface);
+  color: var(--text-primary);
+}
+
+/* The card owns its spacing (the 8px gaps); the page's heading, paragraph
+   and list margins would otherwise stack on top. */
+.word-search :where(h2, h3, p, ul, li) {
+  margin: 0;
+}
+
+/* Nothing shows until the script has built the card from its JSON. */
+.word-search > script {
+  display: none;
+}
+
+.word-search-header,
+.word-search-game,
+.word-search-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.word-search-name {
+  color: var(--text-secondary);
+}
+
+.word-search-title {
+  font-size: var(--word-search-title-size);
+  line-height: var(--line-height-m);
+}
+
+/* The title takes focus on a new level; the focus is for screen readers
+   and the keyboard, so no ring on a heading nobody clicked. */
+.word-search-title:focus {
+  outline: none;
+}
+
+.word-search-description,
+.word-search-help-text,
+.word-search-result-text {
+  font-size: var(--word-search-small-size);
+  line-height: var(--body-2xs-leading);
+  color: var(--text-secondary);
+}
+
+.word-search-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-block-size: var(--space-xl);
+}
+
+.word-search-level {
+  color: var(--text-secondary);
+}
+
+.word-search-timer,
+.word-search-stopped {
+  font-variant-numeric: tabular-nums;
+}
+
+.word-search-stopped {
+  font-size: var(--body-s-size);
+}
+
+.word-search-stopped[hidden],
+.word-search-cover[hidden],
+.word-search-list[hidden],
+.word-search-result[hidden] {
+  display: none;
+}
+
+/* -- Board -- */
+
+.word-search-board {
+  position: relative;
+  container-type: inline-size;
+}
+
+.word-search-grid {
+  display: grid;
+  grid-template-rows: repeat(var(--word-search-rows), 1fr);
+  gap: var(--border-s);
+  background: var(--word-search-rule);
+  border: var(--border-s) solid var(--word-search-rule);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.word-search-row {
+  display: grid;
+  grid-template-columns: repeat(var(--word-search-cols), 1fr);
+  gap: var(--border-s);
+}
+
+.word-search-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--word-search-ground);
+  font-family: var(--word-search-letters);
+  /* Letters scale with the board: just under half a cell. */
+  font-size: calc(100cqi / var(--word-search-cols) * 0.42);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-s);
+  cursor: pointer;
+  transition: background-color var(--motion-element-exit-duration) var(--motion-element-exit-easing);
+}
+
+/* A 5% tint, the same as the paused cover and the list. */
+@media (hover: hover) and (pointer: fine) {
+  .word-search-grid:not(.is-selecting) .word-search-cell:hover {
+    background-image: linear-gradient(var(--word-search-hover), var(--word-search-hover));
+  }
+}
+
+.word-search-cell.is-hover {
+  background-image: linear-gradient(var(--word-search-hover), var(--word-search-hover));
+}
+
+.word-search-cell:focus {
+  outline: none;
+}
+
+.word-search-cell:focus-visible,
+.word-search-cell.is-focus {
+  outline: var(--focus-width) solid var(--input-focus);
+  /* Inset a step further than the run's outline, so the ring on the run's
+     last letter still reads as its own line. */
+  outline-offset: calc(var(--focus-width) * -2);
+  position: relative;
+  z-index: 1;
+}
+
+.word-search-cell.is-selected {
+  background: var(--word-search-select);
+  transition: none;
+}
+
+.word-search-cell.is-selected.is-missed {
+  background: var(--word-search-ground);
+  transition: background-color var(--motion-element-exit-duration) var(--motion-element-exit-easing);
+}
+
+/* Marks are drawn in screen pixels, whatever the board's size. */
+.word-search-marks {
+  position: absolute;
+  inset: var(--border-s);
+  width: calc(100% - var(--border-s) * 2);
+  height: calc(100% - var(--border-s) * 2);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.word-search-mark,
+.word-search-selection {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: var(--focus-width);
+}
+
+.word-search-mark {
+  stroke: var(--word-search-ink);
+}
+
+.word-search-mark.is-shown {
+  stroke-dasharray: var(--space-xs) var(--space-xs);
+}
+
+/* The run's outline is the text colour, for 3:1 against the light fill. */
+.word-search-selection {
+  stroke: var(--text-primary);
+  transition: opacity var(--motion-element-exit-duration) var(--motion-element-exit-easing);
+}
+
+.word-search-selection.is-missed {
+  opacity: 0;
+}
+
+/* -- Paused cover -- the whole cover is the resume button. */
+
+.word-search-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  background: var(--word-search-ground);
+  border: var(--border-s) solid var(--word-search-rule);
+  color: var(--text-primary);
+}
+
+.word-search-cover .svg-icn {
+  width: var(--icon-size-s);
+  height: var(--icon-size-s);
+}
+
+.word-search-cover-title {
+  font-size: var(--body-s-size);
+  font-weight: var(--font-weight-medium);
+}
+
+.word-search-cover-hint {
+  font-size: var(--word-search-small-size);
+  color: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .word-search-cover:hover {
+    background-image: linear-gradient(var(--word-search-hover), var(--word-search-hover));
+  }
+}
+
+.word-search-cover:focus-visible,
+.word-search-cover.is-focus {
+  outline: var(--focus-width) solid var(--input-focus);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+/* -- Hidden words -- */
+
+.word-search-words-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.word-search-heading {
+  font-size: var(--body-s-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-m);
+}
+
+.word-search-count {
+  font-size: var(--word-search-small-size);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two even columns, so a long word never pushes its neighbour. */
+.word-search-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-l);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.word-search-word {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-block-size: var(--space-xl);
+  text-align: left;
+  font-size: var(--word-search-small-size);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .word-search-word:not([aria-disabled]):hover {
+    background: var(--word-search-hover);
+  }
+}
+
+.word-search-word.is-hover {
+  background: var(--word-search-hover);
+}
+
+.word-search-word:focus-visible,
+.word-search-word.is-focus {
+  outline: var(--focus-width) solid var(--input-focus);
+  outline-offset: 0;
+}
+
+.word-search-word[aria-disabled] {
+  cursor: default;
+}
+
+.word-search-word.is-found {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.word-search-word.is-shown {
+  color: var(--text-secondary);
+  text-decoration: underline dashed var(--word-search-ink);
+  text-underline-offset: 0.2em;
+}
+
+.word-search-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+}
+
+/* -- How to play -- the compact accordion, closing the card. */
+
+.word-search-help {
+  --accordion-item-border: none;
+}
+
+@media (forced-colors: active) {
+  .word-search-mark {
+    stroke: Highlight;
+  }
+
+  .word-search-selection {
+    stroke: CanvasText;
+  }
+
+  .word-search-cell.is-selected {
+    outline: var(--focus-width) solid Highlight;
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+
+  /* The words are buttons; without a border they read as plain text. */
+  .word-search-word {
+    border: var(--border-s) solid ButtonText;
   }
 }
 

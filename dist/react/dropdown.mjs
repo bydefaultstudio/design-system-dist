@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /**
  * Dropdown — React adapters over the Dropdown markup contract
  * (spec/dropdown.md), as a composition: the contract is rich (icons,

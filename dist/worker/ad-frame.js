@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /**
  * ad-frame.js — the sandbox Ad Preview runs a pasted ad tag in, /ad-frame.
  *

@@ -1,0 +1,845 @@
+/* @bydefaultstudio/design-system v9.4.0 */
+/* ============================================================
+   Narrator: component-scoped CSS
+   ============================================================
+   A player that reads an article aloud and highlights what it is
+   saying. Behaviour: narrator.js, which needs narrator-text.js and
+   dropdown.js. Every class is namespaced (.narrator-*); it reads the
+   design system's tokens, so load it after design-system.css.
+
+   Structure:
+     .narrator[data-narrator]          the player; hidden until a
+                                       matching record loads (.is-ready)
+       .narrator-card                  built by the script
+       .narrator-return                the "Back to the narration" pill
+     [data-narrator-article]           the article it reads
+       [data-narrator-block]           each spoken block (.is-speaking)
+
+   Word highlighting is a ::highlight() rule: the script never
+   wraps a word, so these can only change colour, background and
+   underline, and cannot move anything (spec/narrator.md).
+   ============================================================ */
+
+/* ------ NARRATOR ------ */
+
+/* -- Component tokens (re-point these in theme.css to re-skin) -- */
+/* Faded's opacity is the lowest that keeps dimmed body text at AA: the text
+   blends toward the ground, so --text-primary on --background-primary at
+   opacity a measures, at 0.61:
+     engine light (#1f1f1f on #fff)       4.52:1
+     engine dark  (#e5e5e5 on #1f1f1f)    5.70:1
+     By Default light (#1f1f1f on #fff)   4.52:1
+     By Default dark  (#e8e6e3 on #1f1f1f) 5.75:1
+   Dark alone would allow 0.52; light sets the floor. Captions are in
+   --text-faded, which would fall to about 2.6:1, so Faded leaves them lit.
+   A brand that lightens its text or darkens its ground re-measures this. */
+.narrator,
+[data-narrator-article] {
+  --narrator-faded-opacity: 0.61;
+  --narrator-card-radius: var(--radius-surface);
+  --narrator-card-shadow: 0 8px 32px var(--black-alpha-20); /* Dialog's lift, light and dark (below); the engine has no shadow scale yet */
+}
+
+/* Dark mode deepens the lift, as Dialog's does: a 20% shadow vanishes on a
+   dark ground. */
+[data-theme="dark"] .narrator {
+  --narrator-card-shadow: 0 8px 40px var(--black-alpha-60);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .narrator {
+    --narrator-card-shadow: 0 8px 40px var(--black-alpha-60);
+  }
+}
+
+/* -- Player -- */
+
+/* The card rests in the article, where the author put it, with no shadow.
+   Once it has scrolled up out of view while playing, the script pins it to
+   the bottom of the screen at the column's width and place (.is-pinned) and
+   the root keeps its height, so the article holds still. Follow along reads
+   where the card is, wherever. */
+/* In the article the player stacks with the page, under a sticky header;
+   only when it is fixed to the screen (pinned card, docked bar) does it rise
+   to --z-bar. */
+.narrator {
+  position: relative;
+}
+
+.narrator.is-pinned {
+  min-height: var(--narrator-rest-height, auto);
+}
+
+.narrator.is-pinned .narrator-card {
+  position: fixed;
+  left: var(--narrator-pin-left, 0px);
+  bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
+  width: var(--narrator-pin-width, 100%);
+  z-index: var(--z-bar);
+  box-shadow: var(--narrator-card-shadow);
+}
+
+/* Pinned, the pill rises above the card instead of hanging under it. */
+.narrator.is-pinned .narrator-return {
+  top: auto;
+  bottom: calc(100% + var(--space-s));
+}
+
+/* The wrapper narrator-page.js puts round a page body (`narrator: true`):
+   it marks the spoken article without changing the layout. */
+.narrator-article {
+  display: contents;
+}
+
+/* Nothing to play until a record whose blocks match the article has loaded. */
+.narrator:not(.is-ready) {
+  display: none;
+}
+
+/* -- Before play (desktop) --
+   Until the first play the card is one compact row: the round play button,
+   "Listen to this article" and the length. Pressing play opens it into the
+   full player (.is-opened) for the rest of the page's life: on a phone,
+   straight into the bar, fixed at once. */
+.narrator .narrator-intro {
+  display: none;
+}
+
+/* Every layout, the phone included: before play nothing is fixed to the
+   screen, so a reader who only wants to read scrolls freely. */
+@media all {
+  .narrator:not(.is-opened) .narrator-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--space-m) var(--space-xl) var(--space-m) var(--space-m);
+  }
+
+  .narrator:not(.is-opened) :is(.narrator-scrub, .narrator-volume, .narrator-options, [data-narrator-part="back"], [data-narrator-part="forward"]) {
+    display: none;
+  }
+
+  .narrator:not(.is-opened) .narrator-controls,
+  .narrator:not(.is-opened) .narrator-transport {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+
+  .narrator:not(.is-opened) .narrator-intro {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .narrator:not(.is-opened) .narrator-status {
+    flex-basis: 100%;
+  }
+  /* On a phone the row runs the column's width, a little tighter. */
+  @media (pointer: coarse) and (max-width: 47.99rem) and (min-height: 30.01rem) {
+    .narrator:not(.is-opened) .narrator-card {
+      padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+    }
+  }
+
+  /* Opening: the full player's parts fade in and settle, where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .narrator.is-opened :is(.narrator-scrub, .narrator-volume, .narrator-options, [data-narrator-part="back"], [data-narrator-part="forward"]) {
+      animation: narrator-open var(--duration-xs) var(--ease-out);
+    }
+  }
+}
+
+@keyframes narrator-open {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-xs);
+  }
+}
+
+.narrator-intro-title {
+  font-size: var(--body-m-size);
+  font-weight: var(--font-weight-semi-bold);
+  color: var(--text-primary);
+}
+
+.narrator-intro-length {
+  font-size: var(--body-s-size);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Anchors and focus land above a pinned card, not under it. The script
+   writes --narrator-height (the card's) on the root element. */
+html:has(.narrator.is-pinned) {
+  scroll-padding-bottom: calc(var(--narrator-height, 0px) + var(--space-xl) + var(--space-s));
+}
+
+.narrator-card {
+  container: narrator-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-xl);
+  background: var(--background-primary);
+  border: var(--border-s) var(--border-style) var(--border-faded);
+  border-radius: var(--narrator-card-radius);
+}
+
+.narrator-scrub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* Line only (Erlen, 20 Dec 2026): the played part shows, the thumb only
+   on keyboard focus or while it is being dragged. Tapping or dragging
+   anywhere on the line still scrubs. The input is a 24px target (44px on
+   touch) with the line drawn through its middle; pressing thickens the line,
+   so a finger feels it take hold. */
+.narrator-scrub .narrator-scrubber {
+  flex: 1;
+  min-width: 0;
+}
+
+.narrator input[type="range"].narrator-scrubber:not(:focus-visible, :active)::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+.narrator input[type="range"].narrator-scrubber:not(:focus-visible, :active)::-moz-range-thumb {
+  opacity: 0;
+}
+
+/* The engine's bare range, with the played part filled (--narrator-fill is
+   written by the script). The attribute keeps the rule above the engine's
+   input[type="range"] base. */
+input[type="range"].narrator-scrubber {
+  --narrator-track: var(--space-xs);
+  height: var(--space-xl);
+  background: linear-gradient(
+    to right,
+    var(--text-primary) var(--narrator-fill, 0%),
+    var(--background-darker) var(--narrator-fill, 0%)
+  ) center / 100% var(--narrator-track) no-repeat;
+}
+
+input[type="range"].narrator-scrubber:active {
+  --narrator-track: var(--space-s);
+}
+
+/* On touch the target grows to 44px without moving anything: the extra
+   reaches into the space around the row (the controls after it still win
+   their own taps, being later in the page). */
+@media (pointer: coarse) {
+  input[type="range"].narrator-scrubber {
+    height: var(--space-4xl);
+    margin-block: calc((var(--space-xl) - var(--space-4xl)) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input[type="range"].narrator-scrubber {
+    transition: background-size var(--duration-xs) var(--ease-out);
+  }
+}
+
+.narrator-time {
+  font-size: var(--body-s-size);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Corners follow the system (--radius-control, --radius-surface); only play
+   is round (Erlen, 19 Dec 2026). Set on the button, which declares its own
+   --button-radius. The scrubber's round ends come from the engine's range. */
+.narrator .narrator-play {
+  --button-radius: var(--radius-full);
+}
+
+/* Its ring stands outside, round with it: inset, it is a hairline of the
+   label colour against the fill. */
+.narrator .narrator-play:focus-visible,
+.narrator .narrator-play.is-focus {
+  outline-color: var(--input-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Skips and play carry the large icon (Erlen, 19 Dec 2026), but an icon
+   never changes a button's size: the padding gives back what the icon
+   gains over the icon-only default, so the button stays 48px. --space-l is
+   the default button's padding; a custom property cannot read its own
+   value, so it is named here. */
+.narrator .button:is(.narrator-skip, .narrator-play) {
+  --icon-size: var(--icon-size-l);
+  --button-padding-y: calc(var(--space-l) - (var(--icon-size-l) - var(--icon-size-s)) / 2);
+}
+
+/* Volume on the left, back, play and forward centred, speed and settings on
+   the right. The first column only balances the third, so the middle one
+   stays centred whatever the options' width. */
+.narrator-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-l);
+}
+
+.narrator-transport,
+.narrator-options {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.narrator-transport {
+  grid-column: 2;
+}
+
+/* -- Volume --
+   A wide card shows the slider beside the speaker, which mutes. A narrow one
+   (below 35rem, about 560px) shows the speaker only, and pressing it opens
+   the slider in a panel above. --narrator-volume-mode tells the script
+   which. */
+.narrator-volume {
+  --narrator-volume-mode: inline;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  grid-column: 1;
+  justify-self: start;
+}
+
+input[type="range"].narrator-volume-slider {
+  width: 5rem;
+  background: linear-gradient(
+    to right,
+    var(--text-primary) var(--narrator-fill, 100%),
+    var(--background-darker) var(--narrator-fill, 100%)
+  );
+}
+
+@container narrator-card (max-width: 35rem) {
+  .narrator-volume {
+    --narrator-volume-mode: panel;
+  }
+
+  .narrator-volume-panel {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + var(--space-s));
+    left: 50%;
+    translate: -50% 0;
+    z-index: 1;
+    padding: var(--space-m) var(--space-s);
+    background: var(--background-primary);
+    border: var(--border-s) var(--border-style) var(--border-faded);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--narrator-card-shadow);
+  }
+
+  .narrator-volume.is-open .narrator-volume-panel {
+    display: flex;
+  }
+
+  /* No room above (the card at the top of the window): it drops below. */
+  .narrator-volume.is-below .narrator-volume-panel {
+    top: calc(100% + var(--space-s));
+    bottom: auto;
+  }
+
+  /* Vertical, lowest at the bottom. */
+  input[type="range"].narrator-volume-slider {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 4px;
+    height: 6rem;
+    background: linear-gradient(
+      to top,
+      var(--text-primary) var(--narrator-fill, 100%),
+      var(--background-darker) var(--narrator-fill, 100%)
+    );
+  }
+}
+
+/* -- Touch --
+   No volume on a touch screen: iOS ignores a page's, and the device's
+   buttons do it. */
+@media (pointer: coarse) {
+  .narrator-volume {
+    display: none;
+  }
+}
+
+/* -- Speed --
+   While its menu is open the 1× is Faded with the chevron turned up. */
+.narrator [data-narrator-part="speed"] .dropdown-trigger[aria-expanded="true"] {
+  background-color: var(--button-faded);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .narrator [data-narrator-part="speed"] .dropdown-trigger .svg-icn {
+    transition: rotate var(--duration-xs) var(--ease-out);
+  }
+}
+
+.narrator [data-narrator-part="speed"] .dropdown-trigger[aria-expanded="true"] .svg-icn {
+  rotate: 180deg;
+}
+
+/* -- Settings panel (desktop) --
+   Anchored to the settings button: right edges aligned, --narrator-panel-gap
+   above its top (the script measures; below it when there is no room). It
+   overlaps the card's times and scrubber while open, by design. The card's
+   surface, border and shadow; the phone docks the same panel above the bar
+   (further down). */
+.narrator-card {
+  position: relative;
+}
+
+.narrator-drawer {
+  --narrator-panel-gap: var(--space-s);
+  position: absolute;
+  right: var(--narrator-panel-right, 0px);
+  bottom: calc(var(--narrator-panel-bottom, 100%) + var(--narrator-panel-gap));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 22.5rem;
+  max-width: min(calc(100vw - var(--space-m) * 2), var(--narrator-panel-max-width, 100vw));
+  max-height: var(--narrator-panel-max-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-l);
+  background-color: var(--background-primary);
+  border: var(--border-s) var(--border-style) var(--border-faded);
+  border-radius: var(--narrator-card-radius);
+  box-shadow: var(--narrator-card-shadow);
+}
+
+.narrator-drawer.is-below {
+  top: calc(var(--narrator-panel-top, 100%) + var(--narrator-panel-gap));
+  bottom: auto;
+}
+
+.narrator-drawer[hidden] {
+  display: none;
+}
+
+/* The grip is the phone's. */
+.narrator .narrator-drawer-handle {
+  display: none;
+}
+
+.narrator-drawer-title {
+  margin: 0 0 var(--space-s);
+  font-size: var(--heading-h5-size);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Rows sit flush: space-s above and below each, no gap between. */
+.narrator-drawer-toggle-row {
+  justify-content: space-between;
+  padding-block: var(--space-s);
+}
+
+.narrator-drawer-toggle-row label {
+  order: 0;
+}
+
+.narrator-drawer-toggle-row[hidden] {
+  display: none;
+}
+
+/* Stop listening: the panel's last row, full width and quiet (Faded). */
+.narrator-stop {
+  width: 100%;
+  margin-block-start: var(--space-s);
+}
+
+.narrator-toggle-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.narrator-options {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* A narrow card has no room for a centred group beside the volume and the
+   options: everything sits in one tighter row that wraps, the options at
+   the end (on their own line when even that is too narrow, as at 320px). */
+@container narrator-card (max-width: 30rem) {
+  .narrator-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .narrator-options {
+    margin-inline-start: auto;
+  }
+}
+
+/* -- Phone: a bar docked to the bottom --
+   Touch, under 48rem and taller than 30rem (narrator.js reads the same
+   query; a short screen keeps the card, which scrolls with the page). The
+   settings button opens the drawer above the bar.
+   The bar runs to the screen's bottom edge and pads itself by the safe-area
+   inset plus --narrator-bar-clearance, the room for Safari's floating
+   address bar. env() is 0 unless the page sets viewport-fit=cover. The
+   script moves the player to <body> here, so a size container (the docs
+   site's main column) cannot trap the fixed bar. */
+@media (pointer: coarse) and (max-width: 47.99rem) and (min-height: 30.01rem) {
+  .narrator.is-opened {
+    z-index: var(--z-bar);
+    --narrator-bar-clearance: calc(env(safe-area-inset-bottom, 0px) + var(--space-4xl));
+    position: fixed;
+    inset: auto 0 0;
+  }
+
+  /* With settings open the drawer may reach the top of a small screen: the
+     bar rises over the site header then, so nothing covers the drawer. At
+     other times the header (and the menus it opens) stays above the bar. */
+  .narrator.is-opened:has(.narrator-drawer:not([hidden])) {
+    z-index: calc(var(--z-site-header) + 1);
+  }
+
+  html:has(.narrator.is-ready.is-opened) {
+    scroll-padding-top: var(--scroll-offset, 0px);
+    scroll-padding-bottom: calc(var(--narrator-height, 0px) + var(--space-s));
+  }
+
+  /* The page's end, and a toast, sit clear of the bar. */
+  html:has(.narrator.is-ready.is-opened) body {
+    padding-bottom: var(--narrator-height, 0px);
+  }
+
+  html:has(.narrator.is-ready.is-opened) .toast-container {
+    --toast-offset-bottom: calc(var(--narrator-height, 0px) + var(--space-s));
+  }
+
+  /* Two rows (Figma, Approved, guide 3): the scrubber with the times either
+     side, then 1× on the left, back, play and forward dead centre, and
+     settings on the right. Speed and settings each fill one side, so play
+     stays centred. Side padding 12, or 8 below 360. */
+  .narrator.is-opened .narrator-card {
+    position: relative;
+    gap: var(--space-xs);
+    padding: var(--space-m) var(--space-m) calc(var(--space-s) + var(--narrator-bar-clearance, 0px));
+    border-width: var(--border-s) 0 0;
+    border-radius: 0;
+  }
+
+  .narrator.is-opened {
+    container: narrator-bar / inline-size;
+  }
+
+  @container narrator-bar (max-width: 22.49rem) {
+    .narrator.is-opened .narrator-card {
+      padding-inline: var(--space-s);
+    }
+  }
+
+  /* The bar keeps its three columns whatever the card's width (the narrow
+     card's wrapping row is not the bar's). minmax(0, 1fr): a wide speed
+     label shrinks its side instead of pushing play off centre. */
+  .narrator.is-opened .narrator-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+
+  .narrator.is-opened [data-narrator-part="speed"] .dropdown-trigger {
+    --button-padding-x: var(--space-s);
+  }
+
+  .narrator.is-opened .narrator-options {
+    display: contents;
+  }
+
+  .narrator.is-opened :is(.narrator-transport, .dropdown[data-narrator-part="speed"], .narrator-drawer-toggle) {
+    grid-row: 1;
+  }
+
+  .narrator.is-opened .dropdown[data-narrator-part="speed"] {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .narrator.is-opened .narrator-drawer-toggle {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  /* A message sits between the scrubber and the controls. */
+  .narrator.is-opened .narrator-card > .narrator-status {
+    order: 1;
+    padding-block: var(--space-s) 0;
+  }
+
+  .narrator.is-opened .narrator-controls {
+    order: 2;
+  }
+
+  .narrator.is-opened .narrator-return {
+    top: auto;
+    bottom: calc(100% + var(--space-s));
+  }
+
+  /* -- Drawer --
+     The same panel, docked above the bar at the page's width, at most 70%
+     of the screen; no backdrop, so the narration and the page carry on.
+     Plain surface (a step lighter than the page in dark), a faded top edge
+     only, and the card's shadow, which in light parts it from the page. */
+  .narrator.is-opened .narrator-drawer {
+    inset: auto 0 100%;
+    width: auto;
+    max-width: none;
+    /* As tall as its content needs, up to the whole screen above the bar
+       (Erlen, 20 Dec 2026), so it does not scroll; only a screen too short
+       for it scrolls. */
+    max-height: calc(100vh - var(--narrator-height, 0px));
+    max-height: calc(100dvh - var(--narrator-height, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-s) var(--space-m) var(--space-l);
+    background-color: var(--background-plain);
+    border-width: var(--border-s) 0 0;
+    border-radius: 0;
+    /* The lift shows above the drawer only, never over the bar below it. */
+    clip-path: inset(-5rem -5rem 0 -5rem);
+  }
+
+  /* The grip: a full-width strip that stays at the top while the drawer
+     scrolls, so a swipe starts on it and never scrolls the drawer. */
+  .narrator.is-opened .narrator-drawer-handle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-self: stretch;
+    position: sticky;
+    top: calc(-1 * var(--space-s));
+    z-index: 1;
+    flex-shrink: 0;
+    height: var(--space-2xl);
+    margin: calc(-1 * var(--space-s)) calc(-1 * var(--space-m)) calc(-1 * var(--space-s));
+    background-color: var(--background-plain);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .narrator.is-opened .narrator-drawer-handle::before {
+    content: "";
+    width: var(--space-3xl);
+    height: var(--space-xs);
+    border-radius: var(--radius-full);
+    background-color: var(--text-faded);
+  }
+}
+
+.narrator-speed-label {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The status region stays in the page (.visually-hidden) while empty, so a
+   screen reader is listening before a message arrives; .is-error shows it. */
+.narrator-status {
+  display: flex;
+  align-items: center; /* the icon centres on a wrapped message, not its first line */
+  gap: calc(var(--space-xs) * 1.5); /* 6px */
+  margin: 0;
+  font-size: var(--body-s-size);
+  line-height: var(--line-height-l); /* tighter than body text: it often wraps on the phone bar */
+  text-wrap: pretty; /* no lone last word; elsewhere it wraps normally */
+  color: var(--status-danger);
+}
+
+/* Offline is a fact, not a failure: secondary text. */
+.narrator-status[data-tone="quiet"] {
+  color: var(--text-secondary);
+}
+
+.narrator-status-icon {
+  --icon-size: var(--icon-size-xs);
+  display: flex;
+  flex-shrink: 0;
+}
+
+.narrator-status-icon:empty {
+  display: none;
+}
+
+/* Loading and stalls: a ring in the button's own ink on a faint track, the
+   size of the large icon (Figma 69). */
+.narrator-spinner {
+  display: block;
+  width: var(--icon-size-l);
+  height: var(--icon-size-l);
+  border: var(--border-m) solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--radius-full);
+  animation: narrator-spin var(--duration-m) linear infinite;
+}
+
+@keyframes narrator-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* "Back to the voice": its arrow points at the speaking block. */
+.narrator-return .svg-icn {
+  --icon-size: var(--icon-size-xs);
+}
+
+/* The Listen row's place while the bar plays at the bottom of a phone
+   (Figma, Approved): an outlined slot of the row's height, so the text
+   does not jump. */
+.narrator-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--narrator-slot-height, auto);
+  border: var(--border-s) dashed var(--border-faded);
+}
+
+.narrator-slot p {
+  margin: 0;
+  font-size: var(--body-s-size);
+  color: var(--text-secondary);
+}
+
+/* Out of date (local preview only): where the row would be, for the author. */
+.narrator-stale {
+  padding: var(--space-m);
+  border: var(--border-s) dashed var(--border-faded);
+  font-size: var(--body-s-size);
+  color: var(--text-secondary);
+}
+
+.narrator-stale p {
+  margin: 0;
+}
+
+.narrator-stale-title {
+  font-weight: var(--font-weight-semi-bold);
+  color: var(--text-primary);
+}
+
+/* On an opened card a message sits a step below the controls; on the phone
+   bar, between the scrubber and the controls. The before-play row keeps
+   its spacing. */
+.narrator.is-opened .narrator-status {
+  padding-block-start: var(--space-s);
+}
+
+/* The pill hangs under the card, centred, while the reader is elsewhere. */
+.narrator-return {
+  position: absolute;
+  top: calc(100% + var(--space-s));
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: var(--narrator-card-shadow);
+}
+
+/* -- Article: block highlight -- */
+
+/* Click to seek works only while it plays. */
+[data-narrator-article].is-playing [data-narrator-block] {
+  cursor: pointer;
+}
+
+[data-narrator-article] [data-narrator-block],
+[data-narrator-article] > *,
+[data-narrator-article] > * > * {
+  transition:
+    opacity var(--motion-feedback-change-duration) var(--motion-feedback-change-easing),
+    background-color var(--motion-feedback-change-duration) var(--motion-feedback-change-easing),
+    box-shadow var(--motion-feedback-change-duration) var(--motion-feedback-change-easing);
+}
+
+/* Block: a wash on the speaking block. The spread shadow lets the wash
+   reach past the text without padding, so nothing moves. No accent bar on
+   its edge (Erlen, 19 Dec 2026): the wash is a supplementary cue, faint by
+   design (5% on white), and the audio and the word highlight carry the
+   reading position. */
+[data-narrator-article][data-narrator-shade] .is-speaking {
+  background-color: var(--background-faded);
+  box-shadow: 0 0 0 var(--space-xs) var(--background-faded);
+  border-radius: var(--radius-detail);
+}
+
+/* Faded: while playing, everything but the speaking block dims, figures
+   included. A list holding the speaking item stays lit and dims its other
+   items instead, so no block is dimmed twice. Never dimmed: what holds the
+   player, what holds focus, and captions (a figure dims, its caption not). */
+[data-narrator-article][data-narrator-dim].is-playing > :not(.is-speaking, :has(.is-speaking), .narrator, :has(.narrator), .narrator-slot, :has(> .narrator-slot), :focus-within, figcaption, [class*="caption"], :has(figcaption, [class*="caption"])),
+[data-narrator-article][data-narrator-dim].is-playing > :has(figcaption, [class*="caption"]):not(:has(.is-speaking), :has(.narrator)) > :not(figcaption, [class*="caption"], :focus-within),
+[data-narrator-article][data-narrator-dim].is-playing > :has(.is-speaking) [data-narrator-block]:not(.is-speaking, :focus-within) {
+  opacity: var(--narrator-faded-opacity);
+}
+
+/* -- Article: text highlight (CSS Custom Highlight API) -- */
+
+/* Word: the engine's <mark> pair, opaque, so its contrast holds on the
+   page and on the Block wash alike. Ink on mark: engine 14.79:1 light,
+   5.78:1 dark; By Default 14.83:1 light, 10.18:1 dark. Not the accent and
+   an underline, which reads as a hovered link. */
+::highlight(narrator-word) {
+  background-color: var(--mark-background);
+  color: var(--mark-color);
+}
+
+/* Forced colours flatten the wash and the highlights: the system's
+   own pair carries them instead. */
+@media (forced-colors: active) {
+  [data-narrator-article][data-narrator-shade] .is-speaking {
+    outline: var(--focus-width) solid Highlight;
+  }
+
+  ::highlight(narrator-word) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .narrator-spinner {
+    forced-color-adjust: none;
+    border-color: GrayText;
+    border-top-color: ButtonText;
+  }
+
+  /* Forced colours drop a gradient: keep the played part and the level. */
+  input[type="range"].narrator-scrubber,
+  input[type="range"].narrator-volume-slider {
+    forced-color-adjust: none;
+    background: linear-gradient(to right, CanvasText var(--narrator-fill, 0%), GrayText var(--narrator-fill, 0%));
+  }
+
+  input[type="range"].narrator-scrubber {
+    background-position: center;
+    background-size: 100% var(--narrator-track);
+    background-repeat: no-repeat;
+  }
+
+  @container narrator-card (max-width: 35rem) {
+    input[type="range"].narrator-volume-slider {
+      background: linear-gradient(to top, CanvasText var(--narrator-fill, 0%), GrayText var(--narrator-fill, 0%));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .narrator-spinner {
+    animation-duration: calc(var(--duration-m) * 3);
+  }
+
+
+  [data-narrator-article] [data-narrator-block],
+  [data-narrator-article] > *,
+  [data-narrator-article] > * > * {
+    transition: none;
+  }
+}

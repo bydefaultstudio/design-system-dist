@@ -20,6 +20,8 @@
     "gallery.js",
     "layer-stack.js",
     "missing-image.js",
+    "narrator-text.js",
+    "narrator.js",
     "number-input.js",
     "password-toggle.js",
     "rating.js",
@@ -27,7 +29,8 @@
     "slider.js",
     "swatch.js",
     "tabs.js",
-    "toast.js"
+    "toast.js",
+    "word-search.js"
   ],
   "kitUiScripts": [
     "bar.js", "dropdown.js", "breadcrumb.js", "copy-button.js", "swatch.js", "docs-copy-chrome.js",
@@ -41,7 +44,8 @@
     "bd-cursor.css",
     "bd-intro.css",
     "bd-video.css",
-    "gallery.css"
+    "gallery.css",
+    "narrator.css"
   ],
   "externalScripts": {
     "bd-animate": {
@@ -57,7 +61,9 @@
   "moduleDependencies": {
     "swatch": ["copy-button.js"],
     "breadcrumb": ["dropdown.js"],
-    "gallery": ["dialog.js", "bd-carousel.js"]
+    "gallery": ["dialog.js", "bd-carousel.js"],
+    "narrator": ["narrator-text.js", "dropdown.js"],
+    "word-search": ["accordion.js"]
   },
   "moduleAliases": {
     "drawer": "dialog.js",

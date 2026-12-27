@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /**
  * Component Purpose: Missing image — a placeholder in place of a design-system
  * image whose file fails to load.

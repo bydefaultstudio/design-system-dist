@@ -8,6 +8,14 @@ const { registrySection } = require('./icon-registry');
 const assetLibrary = require('./asset-library');
 const formatRegistry = require('./formats');
 const formatCard = require('./format-card');
+const narratorPage = require('./narrator-page');
+const { narratePage } = narratorPage;
+
+// A narrated page's record name: its narrator-slug, or its path with / as -
+// (bd-narrate's own fallback), so brand/about and components/about differ.
+function narratorSlugOf(frontmatter, htmlPath) {
+  return String(frontmatter['narrator-slug'] || htmlPath.replace(/\.html$/, '').replace(/\//g, '-'));
+}
 const siteMap = require('./site-map');
 const brandFile = require('./brand');
 const locale = require('./locale');
@@ -5224,6 +5232,18 @@ function generatePage(file, template, pageOrder, sidebarOrderMap = {}, subsectio
 
   const access = deriveDataAccess(frontmatter);
   htmlContent = stampBodyLinks(htmlContent, '/' + file.htmlPath, access);
+  // narrator: true — mark the spoken article and add the player when its
+  // record matches (narrator-page.js); otherwise say why, naming the page.
+  if (String(frontmatter.narrator) === 'true') {
+    const narrated = narratePage(htmlContent, {
+      slug: narratorSlugOf(frontmatter, file.htmlPath),
+      root: ROOT,
+      wrap: true,
+      source: `cms/${file.filename}`,
+    });
+    htmlContent = narrated.html;
+    if (narrated.message) console.warn(`  ⚠ narrator: ${narrated.message}`);
+  }
   const tableOfContents = type.toc ? generateTableOfContents(htmlContent) : '';
 
   // Generate full-width page header (lives outside the content grid)
@@ -8891,6 +8911,15 @@ async function generateDocs() {
       typeErrors.push(`  ${filename} - section "${frontmatter.section}" is now "${CONFIG.retiredSections[frontmatter.section]}" (retiredSections in docs.config.js): rename it in the frontmatter, with the new section's subsection`);
     }
 
+    // narrator: true switches the read-along on (narrator-page.js); anything
+    // but true or false is a typo that would otherwise silently do nothing.
+    if (parsed.frontmatter.narrator !== undefined && !['true', 'false'].includes(String(parsed.frontmatter.narrator))) {
+      typeErrors.push(`  ${filename} - invalid narrator "${parsed.frontmatter.narrator}" (must be true or false, or absent)`);
+    }
+    if (parsed.frontmatter['narrator-slug'] !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(parsed.frontmatter['narrator-slug']))) {
+      typeErrors.push(`  ${filename} - invalid narrator-slug "${parsed.frontmatter['narrator-slug']}" (lowercase letters, digits and hyphens)`);
+    }
+
     // Validate the level. Absent is team; present and unknown fails the
     // build, the way a bad layer does - the gate reads this field.
     if (!isValidAccess(parsed.frontmatter.access)) {
@@ -9064,6 +9093,32 @@ async function generateDocs() {
   // Under accessNav 'hidden' every page carries the sidebar list itself, for
   // the Worker to cut per reader; nav.js then holds none of it.
   if (cutsNav) navSourceHtml = buildNavSectionsHtml(filesBySection);
+
+  // narrator: true is checked here, before any page is written: a bare page
+  // never narrates, two pages cannot share a record, and the setup must load.
+  const narrated = allFiles.filter((f) => String(f.frontmatter.narrator) === 'true');
+  const narratorSlugs = new Map();
+  narrated.forEach((f) => {
+    if ((resolvePageType(f.frontmatter) || {}).name === 'bare') {
+      typeErrors.push(`  ${f.filename} - narrator: true does nothing on a bare page`);
+    }
+    const slug = narratorSlugOf(f.frontmatter, f.htmlPath);
+    if (!narratorPage.SLUG.test(slug)) {
+      typeErrors.push(`  ${f.filename} - narrator slug "${slug}" is not usable: set narrator-slug (lowercase letters, digits and hyphens)`);
+    } else if (narratorSlugs.has(slug)) {
+      typeErrors.push(`  ${f.filename} - narrator slug "${slug}" is also ${narratorSlugs.get(slug)}'s: set narrator-slug on one of them`);
+    } else {
+      narratorSlugs.set(slug, f.filename);
+    }
+  });
+  if (narrated.length) {
+    try {
+      narratorPage.readConfig(ROOT);
+      narratorPage.loadJsdom();
+    } catch (err) {
+      typeErrors.push(`  ${err.message}`);
+    }
+  }
 
   // Fail the build if any file is missing a valid layer (see CLAUDE.md §17)
   if (layerErrors.length > 0) {

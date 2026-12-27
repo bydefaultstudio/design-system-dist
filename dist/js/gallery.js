@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /**
  * Component Purpose: Gallery — a card of images that opens a full-screen lightbox.
  * Author: By Default
@@ -39,7 +39,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.2.0';
+  var VERSION = '2.3.0';
   var SELECTOR = '[data-gallery]';
 
   // The preview shows four tiles; past that the fourth becomes "+N more",
@@ -130,6 +130,11 @@
     gallery.insertBefore(header, gallery.firstChild);
     // One or two images show whole only when they line up: same ratio, known.
     if (total <= 2 && !sameRatio(items)) gallery.setAttribute('data-gallery-crop', '');
+    // bd-cursor's label beside the zoom pointer. data-gallery-cursor-label
+    // on the gallery renames it; an empty value turns it off.
+    var cursorLabel = gallery.hasAttribute('data-gallery-cursor-label')
+      ? gallery.getAttribute('data-gallery-cursor-label')
+      : 'Open image';
 
     items.forEach(function makeTile(item, i) {
       var media = item.querySelector('.gallery-media');
@@ -146,6 +151,7 @@
       var caption = item.querySelector('.gallery-caption');
       var words = media.getAttribute('alt') || (caption && caption.textContent.trim()) || '';
       tile.setAttribute('aria-label', 'Open image ' + (i + 1) + ' of ' + total + (words ? ': ' + words : ''));
+      if (cursorLabel) tile.setAttribute('data-cursor-label', cursorLabel);
       media.parentNode.insertBefore(tile, media);
       tile.appendChild(media);
 
@@ -153,6 +159,7 @@
         var more = total - (PREVIEW_TILES - 1);
         tile.classList.add('is-more');
         tile.setAttribute('aria-label', 'Open gallery, ' + more + ' more ' + (more === 1 ? 'image' : 'images'));
+        if (cursorLabel) tile.setAttribute('data-cursor-label', 'Open gallery');
         var badge = document.createElement('span');
         badge.className = 'gallery-more';
         badge.setAttribute('aria-hidden', 'true');

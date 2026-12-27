@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.2.0 */
+/* @bydefaultstudio/design-system v9.4.0 */
 /**
  * gate-entry.mjs - createGate(), the access gate as one factory
  * (levels-groups-plan.md Phase 3, D21). Shipped as
@@ -73,6 +73,7 @@ import { ACTIVITY_API_PATH, activityOption, activityRow, handleActivityApi, isLo
 import { parseFilesPath } from './library-core.mjs';
 import { LEVELS_BASE_PATH, handleLevels } from './levels-api.js';
 import { SITE, configureSite } from './site.mjs';
+import { withByteRange } from './byte-range.mjs';
 
 function checkRoutes(list, kind) {
   if (list === undefined) return [];
@@ -573,7 +574,8 @@ export function createGate(options = {}) {
 
       // Everything else: hand back to the asset layer, which applies _redirects
       // and returns the 404 for genuinely unknown paths.
-      const assetResponse = await env.ASSETS.fetch(request);
+      // Audio and video answer a Range request, so a player can seek.
+      const assetResponse = await withByteRange(request, await env.ASSETS.fetch(request));
       if (wantsNotFound(request, assetResponse, gated, reader)) {
         return notFoundResponse(request, env, url, privateHeaders(assetResponse, sessionCookies), reader, sessionCookies);
       }
