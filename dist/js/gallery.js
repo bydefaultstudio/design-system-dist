@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * Component Purpose: Gallery — a card of images that opens a full-screen lightbox.
  * Author: By Default

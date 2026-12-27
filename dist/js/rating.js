@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * Rating component — interactive star ratings
  * Initialises all .rating elements that are not .is-readonly.

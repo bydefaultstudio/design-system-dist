@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * BD Intro
  * The first-load curtain. Plays on every real document load and never on a

@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * activity.mjs - the sign-in activity log (engine, off until a site installs
  * the `activity` app; migration 0016_activity.sql).

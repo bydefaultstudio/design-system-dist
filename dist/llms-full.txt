@@ -1,9 +1,9 @@
-<!-- @bydefaultstudio/design-system v9.4.0 -->
+<!-- @bydefaultstudio/design-system v9.4.1 -->
 # By Default Design System
 
 > Complete design token, layout, component, and CSS reference for By Default Studio's design system. Use this as your authoritative guide for generating on-brand HTML and CSS.
 
-**Version: 9.4.0 (package)**
+**Version: 9.4.1 (package)**
 
 ## Getting the System
 
@@ -15122,6 +15122,7 @@ The difficulty ramp and the themes live in the site, not in the engine, so tunin
 | Axis | Mechanism | Example |
 |---|---|---|
 | Size | `data-size` | `data-size="narrow"` |
+| Heading level | `data-heading-level` | `data-heading-level="3"` |
 | Levels and themes | JSON inside the card | `<script type="application/json">` |
 | State | classes the script sets | `.is-paused`, `.is-over` |
 
@@ -15130,6 +15131,10 @@ The difficulty ramp and the themes live in the site, not in the engine, so tunin
 | `small` (default) | 7 × 7 | 5 | A box on a homepage or article page |
 | `narrow` | 7 across × 11 down | 6 | A column, or a phone |
 | `large` | 12 × 12 | 8 | A page of its own |
+
+**A large card too narrow for 24px cells plays as narrow**, and as large again once it is wider. The line is 300px inside the card's padding (12 columns of 24px and their rules), about 335px for the whole card with the default padding; a theme with more padding reaches it sooner. Going back to large needs one more cell's width, so the card never flips back and forth at the line. The card watches its own width, so zooming in or turning a phone rebuilds the grid at a size whose cells stay above the 24px target minimum. The level is kept; the puzzle on screen starts again, because the two sizes have different grids and words, and screen readers hear that it did. Focus in the grid or on the paused cover moves to the new grid's first letter. A level already over waits for Play level, which opens at the new size. A hidden card (width 0, say in a closed tab) keeps the size it is playing at, so hiding it loses nothing.
+
+**`data-heading-level` fits the card into the page's heading outline.** The title takes that level and Hidden words the next: `data-heading-level="3"` gives an `h3` and an `h4`. It takes 1 to 5 and defaults to 2; a value outside that takes the nearest level and is named in the console. Only the tag changes; the card looks the same at every level.
 
 The card has four parts, 8px apart, built by the script:
 
@@ -15221,7 +15226,7 @@ Where the player's level is saved in the browser. One counter per site, shared b
 
 ## JavaScript
 
-`assets/js/word-search.js` (v1.0.0) renders and runs every `.word-search` on the page. It initialises on DOMContentLoaded and on `bd:after-nav`, guarded by `data-word-search-bound`, so a double run is harmless.
+`assets/js/word-search.js` (v1.1.0) renders and runs every `.word-search` on the page. It initialises on DOMContentLoaded and on `bd:after-nav`, guarded by `data-word-search-bound`, so a double run is harmless.
 
 ```js
 window.initWordSearch();                 // every card on the page
@@ -15241,6 +15246,7 @@ It needs `assets/js/accordion.js` on the page for How to play to open and close;
 | Home / End | First or last letter in the row |
 | Enter or Space | Starts a word at the focused letter; pressed again, ends it at the focused letter |
 | Tap, then tap | A pointer can do the same: a tap starts a word, a second tap on another letter ends it |
+| Click, then click | A screen reader's click (VoiceOver's VO+Space, NVDA's Enter in browse mode) works as a tap |
 | Escape | Drops the word being marked |
 
 ---
@@ -15248,13 +15254,13 @@ It needs `assets/js/accordion.js` on the page for How to play to open and close;
 ## Accessibility
 
 - The grid is a `role="grid"` of `gridcell`s with one tab stop (a roving `tabindex`), labelled with its size ("Letters, 7 across and 7 down").
-- No word needs a drag (WCAG 2.5.7): a tap on one letter starts a run and a tap on another ends it, and the keyboard does the same with Enter, the arrows and Enter. The grid is `aria-multiselectable`, the run's letters carry `aria-selected`, and its description is the How to play text.
+- No word needs a drag (WCAG 2.5.7): a tap on one letter starts a run and a tap on another ends it, and the keyboard does the same with Enter, the arrows and Enter. A screen reader's plain click on a letter works as a tap, so a letter can be chosen in VoiceOver (VO+Space) and in NVDA's browse mode; a pointer's own click after a tap is not counted twice. The grid is `aria-multiselectable`, every letter carries `aria-selected` (`true` in the run, `false` otherwise), and its description is the How to play text.
 - Letters inside a found or shown word say so in their label ("S, found"), because the pen marks are hidden from screen readers.
 - Finds, misses, shown words and the end of a level are spoken through a polite `role="status"` region only. Nothing appears or moves on screen, so the layout never jumps.
 - The timer button carries "Start", "Pause" or "Resume" as text for screen readers next to the time. The paused grid is `inert` and the cover is one button.
 - The selection outline is the text colour, at 3:1 against the light fill. Found and shown words are marked by line style (solid, dashed) as well as colour.
 - A new level moves focus to its title. When the last word ends a level from the grid, the list or the timer, focus moves to Play level. A pause that hides the grid moves focus to the cover, so it never falls to the page.
-- Grid cells are smaller than the house 44px: about 38px on a 300px small or narrow card, which passes the 24px minimum. The large grid has 12 columns, so its cells drop below 24px on a card narrower than about 340px: place large only where the card is at least 360px wide, and use narrow on a phone.
+- Grid cells are smaller than the house 44px: about 38px on a 300px small or narrow card, which passes the 24px minimum. The large grid has 12 columns, so its cells would drop below 24px on a narrow card: a large card plays as narrow whenever that would happen, at load and whenever its width changes.
 - Under forced colours the pen marks draw in `Highlight`, the selection keeps an outline and the words keep a border.
 
 ---

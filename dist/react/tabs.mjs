@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * <Tabs> — React adapter over the Tabs markup contract (spec/tabs.md).
  *

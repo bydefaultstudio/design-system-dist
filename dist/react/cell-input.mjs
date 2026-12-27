@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * <CellInput> — React adapter over the Cell Input markup contract
  * (spec/cell-input.md).

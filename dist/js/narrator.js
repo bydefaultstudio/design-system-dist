@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * Component Purpose: Narrator: a player that reads an article aloud and highlights what it is saying.
  * Author: By Default

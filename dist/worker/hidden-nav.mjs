@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * hidden-nav.mjs - per-reader navigation for `accessNav: 'hidden'` and
  * `'earned'` (levels-groups-plan.md D19, §3.3; community-access-plan.md D11).

@@ -159,7 +159,7 @@ rounded:
   surface: '0px'
   detail: '0px'
 ---
-<!-- @bydefaultstudio/design-system v9.4.0 -->
+<!-- @bydefaultstudio/design-system v9.4.1 -->
 
 # By Default Design System
 

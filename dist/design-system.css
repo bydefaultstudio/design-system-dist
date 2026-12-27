@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /* ─────────────────────────────
    DESIGN SYSTEM FRAMEWORK
    ───────────────────────────── */
@@ -14951,8 +14951,9 @@ section[id] {
 }
 
 /* The card owns its spacing (the 8px gaps); the page's heading, paragraph
-   and list margins would otherwise stack on top. */
-.word-search :where(h2, h3, p, ul, li) {
+   and list margins would otherwise stack on top. Every heading level, as
+   data-heading-level can make the headings any of them. */
+.word-search :where(h1, h2, h3, h4, h5, h6, p, ul, li) {
   margin: 0;
 }
 
@@ -14973,9 +14974,13 @@ section[id] {
   color: var(--text-secondary);
 }
 
+/* Weight and tracking stay the h2 role's whatever tag data-heading-level
+   picks, so only the outline changes. */
 .word-search-title {
   font-size: var(--word-search-title-size);
+  font-weight: var(--heading-h2-weight);
   line-height: var(--line-height-m);
+  letter-spacing: var(--heading-h2-tracking);
 }
 
 /* The title takes focus on a new level; the focus is for screen readers
@@ -15183,6 +15188,7 @@ section[id] {
   font-size: var(--body-s-size);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-m);
+  letter-spacing: var(--heading-h3-tracking);
 }
 
 .word-search-count {

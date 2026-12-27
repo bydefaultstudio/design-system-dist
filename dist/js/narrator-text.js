@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * Component Purpose: Narrator text walker: the one rule for what is spoken.
  * Author: By Default

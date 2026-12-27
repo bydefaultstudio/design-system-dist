@@ -1,5 +1,5 @@
 'use client';
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * <Breadcrumb> — React adapter over the Breadcrumb markup contract
  * (spec/breadcrumb.md).

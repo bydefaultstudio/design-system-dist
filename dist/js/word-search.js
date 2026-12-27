@@ -1,4 +1,4 @@
-/* @bydefaultstudio/design-system v9.4.0 */
+/* @bydefaultstudio/design-system v9.4.1 */
 /**
  * Word search — a levelled word search card
  *
@@ -22,7 +22,7 @@
  *
  * Built from the studio's playground word search (engine and drag logic).
  *
- * @version 1.0.0
+ * @version 1.1.0
  */
 (function () {
 
@@ -51,6 +51,9 @@
   var THEME_MAX = 32;
   var DESCRIPTION_MAX = 80;
   var ATTEMPTS = 60;
+  // The smallest a cell may be (WCAG 2.5.8). A large card plays as narrow
+  // when its 12 columns would fall under it.
+  var TARGET_MIN = 24;
 
   // FNV-1a: a stable number from a string, for the seed.
   function hash(str) {
@@ -380,12 +383,12 @@
 
   // The card's fixed parts, built once. A new level refills them, so focus,
   // the accordion and the live region survive between levels.
-  function buildShell(root, id, open) {
+  function buildShell(root, id, open, headingLevel) {
     var shell = {};
 
     var header = el("header", "word-search-header");
     header.appendChild(el("p", "word-search-name eyebrow", "Word search"));
-    shell.title = el("h2", "word-search-title");
+    shell.title = el("h" + headingLevel, "word-search-title");
     shell.title.id = id + "-title";
     shell.title.tabIndex = -1;
     shell.description = el("p", "word-search-description");
@@ -423,7 +426,7 @@
 
     var words = el("div", "word-search-words");
     var head = el("div", "word-search-words-head");
-    shell.heading = el("h3", "word-search-heading");
+    shell.heading = el("h" + (headingLevel + 1), "word-search-heading");
     shell.heading.id = id + "-heading";
     shell.count = el("p", "word-search-count");
     head.appendChild(shell.heading);
@@ -483,11 +486,25 @@
     problems.forEach(function (p) { console.warn("[word-search] " + p); });
     if (fatal) return false;
 
-    var sizeName = SIZES[root.getAttribute("data-size")] ? root.getAttribute("data-size") : "small";
+    var declaredSize = SIZES[root.getAttribute("data-size")] ? root.getAttribute("data-size") : "small";
+    var sizeName = sizeForWidth();
+    // The page's heading outline: the title takes this level, Hidden words
+    // the next. 1 to 5, so the second never passes h6.
+    var headingAttr = root.getAttribute("data-heading-level");
+    var headingLevel = parseInt(headingAttr, 10);
+    if (isNaN(headingLevel)) {
+      if (headingAttr !== null) console.warn('[word-search] data-heading-level "' + headingAttr + '" is not a number; using 2');
+      headingLevel = 2;
+    } else if (headingLevel < 1 || headingLevel > 5) {
+      // The nearest level keeps the outline closest to what was meant.
+      var clamped = Math.min(5, Math.max(1, headingLevel));
+      console.warn('[word-search] data-heading-level "' + headingAttr + '" is outside 1 to 5; using ' + clamped);
+      headingLevel = clamped;
+    }
     var storageKey = data.storageKey || "word-search";
     var id = "word-search-" + (++instance);
     var firstVisit = readLevel(storageKey) === 0;
-    var shell = buildShell(root, id, firstVisit);
+    var shell = buildShell(root, id, firstVisit, headingLevel);
 
     // Level state, reset by loadLevel.
     var puzzle = null;
@@ -508,6 +525,9 @@
     var missTimeout = null;
     var selectionMark = null;
     var sayTimeout = null;
+    // When a pointer last let go. Its own click follows within a few
+    // milliseconds and is skipped; a screen reader's click comes alone.
+    var lastPointerUp = -Infinity;
 
     if (window.initAccordion) window.initAccordion(root);
 
@@ -519,17 +539,58 @@
     shell.grid.addEventListener("pointerup", onPointerUp);
     shell.grid.addEventListener("pointercancel", onPointerCancel);
     shell.grid.addEventListener("keydown", onGridKeydown);
+    shell.grid.addEventListener("click", onGridClick);
     shell.list.addEventListener("click", onWordClick);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
+    // Zoom or a turned phone can narrow a built card: a large one rebuilds as
+    // narrow when its cells would drop under TARGET_MIN, and as large again.
+    var resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
+    if (resizeObserver) resizeObserver.observe(root);
+
     loadLevel(Math.max(1, readLevel(storageKey)));
+
+    // Only large changes. A width of 0 (the card is hidden, say in a closed
+    // tab) keeps the size it is playing at, so hiding it loses nothing.
+    // Measured inside the card's padding, so a theme's own spacing counts;
+    // each column also carries a 1px rule. Back to large needs a cell's
+    // width more, so a card sized by its content cannot flip back and forth.
+    function sizeForWidth() {
+      if (declaredSize !== "large") return declaredSize;
+      var width = root.clientWidth;
+      if (!width) return sizeName || declaredSize;
+      var style = getComputedStyle(root);
+      var inner = width - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+      var needed = SIZES.large.cols * (TARGET_MIN + 1) + (sizeName === "narrow" ? TARGET_MIN : 0);
+      return inner < needed ? "narrow" : "large";
+    }
+
+    // The two sizes build different grids and word lists, so the level
+    // starts again at its new size. A finished level waits for Play level.
+    function onResize() {
+      if (!root.isConnected) return onVisibilityChange();
+      var next = sizeForWidth();
+      if (next === sizeName) return;
+      var previous = sizeName;
+      sizeName = next;
+      if (!puzzle || state.over) return;
+      // A paused card has focus on the cover, which the rebuild hides.
+      var active = document.activeElement;
+      var hadFocus = shell.grid.contains(active) || active === shell.cover || active === shell.timer;
+      if (!loadLevel(puzzle.level)) {
+        sizeName = previous;
+        return;
+      }
+      if (hadFocus) cellEls[0][0].focus();
+      say("The board changed size, so level " + puzzle.level + " starts again.");
+    }
 
     function loadLevel(level) {
       var built = buildLevel(data, level, sizeName);
       if (!built) {
         // The card keeps the level it has rather than breaking.
         console.error("[word-search] level " + level + " has no words that fit the " + sizeName + " grid");
-        return;
+        return false;
       }
       puzzle = built;
       if (puzzle.entries.length < SIZES[sizeName].count) {
@@ -544,6 +605,7 @@
       renderList();
       renderProgress();
       root.classList.remove("is-over");
+      return true;
     }
 
     function renderHeader() {
@@ -571,6 +633,7 @@
           cell.setAttribute("role", "gridcell");
           cell.dataset.r = r;
           cell.dataset.c = c;
+          cell.setAttribute("aria-selected", "false");
           cell.tabIndex = r === 0 && c === 0 ? 0 : -1;
           cellEls[r].push(cell);
           row.appendChild(cell);
@@ -699,6 +762,7 @@
     function onVisibilityChange() {
       if (!root.isConnected) {
         document.removeEventListener("visibilitychange", onVisibilityChange);
+        if (resizeObserver) resizeObserver.disconnect();
         resetTimer();
         return;
       }
@@ -727,6 +791,8 @@
 
     function checkRun(run) {
       if (run.length < 2) {
+        // The start letter chosen again: the same as Escape.
+        if (anchor) say("Word dropped.");
         clearSelection();
         return;
       }
@@ -873,7 +939,7 @@
       }
       shell.grid.querySelectorAll(".is-selected").forEach(function (cell) {
         cell.classList.remove("is-selected", "is-missed");
-        cell.removeAttribute("aria-selected");
+        cell.setAttribute("aria-selected", "false");
       });
       if (selectionMark && selectionMark.parentNode) selectionMark.parentNode.removeChild(selectionMark);
       selectionMark = null;
@@ -892,7 +958,7 @@
       var cells = shell.grid.querySelectorAll(".is-selected");
       cells.forEach(function (cell) {
         cell.classList.add("is-missed");
-        cell.removeAttribute("aria-selected");
+        cell.setAttribute("aria-selected", "false");
       });
       if (selectionMark) selectionMark.classList.add("is-missed");
       // A theme may write the token in s or ms.
@@ -932,17 +998,9 @@
       start();
       // A run already open (a tap, or Enter): this tap is its last letter, so
       // a word can be found without dragging (WCAG 2.5.7).
-      if (anchor) {
-        moveFocus(cell, false);
-        checkRun(snapRun(anchor, cell, puzzle.rows, puzzle.cols));
-        return;
-      }
-      clearSelection();
+      if (anchor) return endRunAt(cell);
+      startRunAt(cell);
       pointerActive = true;
-      anchor = cell;
-      moveFocus(cell, false);
-      shell.grid.classList.add("is-selecting");
-      paintSelection([cell]);
       try { shell.grid.setPointerCapture(e.pointerId); } catch (err) { /* unsupported pointer */ }
     }
 
@@ -961,6 +1019,7 @@
     }
 
     function onPointerUp(e) {
+      lastPointerUp = e.timeStamp;
       if (!pointerActive) return;
       pointerActive = false;
       frameQueued = false;
@@ -971,9 +1030,38 @@
       checkRun(currentRun.slice());
     }
 
-    function onPointerCancel() {
+    function onPointerCancel(e) {
+      lastPointerUp = e.timeStamp;
       pointerActive = false;
       clearSelection();
+    }
+
+    function startRunAt(cell) {
+      clearSelection();
+      anchor = cell;
+      moveFocus(cell, false);
+      shell.grid.classList.add("is-selecting");
+      paintSelection([cell]);
+    }
+
+    function endRunAt(cell) {
+      moveFocus(cell, false);
+      checkRun(snapRun(anchor, cell, puzzle.rows, puzzle.cols));
+    }
+
+    // A click with no pointer press before it is a screen reader activating
+    // a letter (VoiceOver's VO+Space, NVDA's Enter in browse mode): it works
+    // as a tap, the first starting a word and the second ending it.
+    function onGridClick(e) {
+      if (e.timeStamp - lastPointerUp < 500) return;
+      var cell = cellFromEvent(e.target);
+      if (!cell || state.over) return;
+      // Focus follows, so the arrow keys carry on from the chosen letter.
+      cellEls[cell.r][cell.c].focus();
+      start();
+      if (anchor) return endRunAt(cell);
+      startRunAt(cell);
+      startedAt(cell, "Choose the last letter.");
     }
 
     function startedAt(cell, hint) {
@@ -1012,10 +1100,7 @@
         e.preventDefault();
         start();
         if (!anchor) {
-          clearSelection();
-          anchor = { r: focus.r, c: focus.c };
-          shell.grid.classList.add("is-selecting");
-          paintSelection([anchor]);
+          startRunAt({ r: focus.r, c: focus.c });
           startedAt(anchor, "Move to the last letter and press Enter.");
         } else {
           checkRun(currentRun.slice());
@@ -1042,7 +1127,7 @@
       card.dataset.wordSearchBound = "true";
       if (mountWordSearch(card)) bound++;
     });
-    if (bound) console.log("[word-search] v1.0.0 — init (" + bound + ")");
+    if (bound) console.log("[word-search] v1.1.0 — init (" + bound + ")");
   }
 
   // The engine rides on the init function, for tests and for a site that
